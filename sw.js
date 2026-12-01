@@ -1,9 +1,9 @@
-// Service Worker - منظومة الخدمة والرعاية الكنسية (v46 Strict Server Save Verification for Meetings)
-const CACHE_NAME = 'church-system-cache-v46';
+// Service Worker - منظومة الخدمة والرعاية الكنسية (v48 Full Offline UI Fallback CSS)
+const CACHE_NAME = 'church-system-cache-v48';
 const APP_SHELL = [
     './',
     './index.html',
-    './app.js?v=46',
+    './app.js?v=48',
     './style.css',
     './logo.png',
     './manifest.json'

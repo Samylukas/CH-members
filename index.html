@@ -21,6 +21,55 @@
     <style>
         /* قواعد طوارئ أساسية لضمان عدم انهيار الواجهة في حال فتح التطبيق بدون إنترنت قبل تفعيل الكاش */
         .hidden { display: none !important; }
+        /* ==================== قواعد التصميم المحلية للعمل الكامل بدون إنترنت (Offline Fallback CSS v48) ==================== */
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif; background: #f8fafc; color: #0f172a; direction: rtl; }
+        #bgWatermark { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 0; overflow: hidden; }
+        #bgWatermark img { width: 360px; max-width: 85vw; height: auto; object-fit: contain; opacity: 0.11; user-select: none; }
+        #landingScreen { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 1.25rem; }
+        #landingScreen > .fixed { position: fixed; top: 1rem; right: 1rem; z-index: 55; }
+        #landingChurchLogoBox { width: 250px; height: 250px; border-radius: 2.5rem; background: #ffffff; padding: 1.5rem; box-shadow: 0 22px 55px -12px rgba(15,23,42,0.16); border: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: center; margin: 0 auto 2rem auto; }
+        #landingChurchLogoBox img { width: 100%; height: 100%; object-fit: contain; }
+        #landingConnBadge, #headerConnBadge { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+        #loginScreen, #familyPortalScreen, #dataModal, #ssPrintModal, #officialPdfPreviewModal { position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 1rem; overflow-y: auto; }
+        #loginScreen > div, #familyPortalScreen > div > div, #dataModal > div, #ssPrintModal > div { background: #ffffff; border-radius: 1.5rem; padding: 1.5rem; width: 100%; max-width: 440px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); position: relative; }
+        #appHeader { background: rgba(255,255,255,0.95); border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 40; padding: 10px 16px; }
+        #appHeader > div { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        #appHeader img { max-width: 90px; max-height: 42px; object-fit: contain; }
+        #appMain { position: relative; z-index: 10; max-width: 1280px; width: 100%; margin: 0 auto; padding: 16px; }
+        #dashboardGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 14px; width: 100%; }
+        #dashboardGrid > div { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 1.5rem; padding: 1.25rem; text-align: center; cursor: pointer; box-shadow: 0 4px 12px rgba(15,23,42,0.05); }
+        button { cursor: pointer; border: 1px solid transparent; border-radius: 12px; padding: 8px 14px; font-weight: 700; font-family: inherit; }
+        input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-family: inherit; font-size: 13px; background: #f8fafc; }
+        table { width: 100%; border-collapse: collapse; background: #ffffff; }
+        th, td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; text-align: right; font-size: 12px; }
+        th { background: #f1f5f9; font-weight: 800; }
+        .bg-white, .bg-white\/95, .bg-white\/90 { background-color: #ffffff; }
+        .bg-emerald-50 { background-color: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+        .bg-rose-50 { background-color: #fff1f2; color: #be123c; border-color: #fecdd3; }
+        .bg-amber-50 { background-color: #fffbeb; color: #92400e; border-color: #fde68a; }
+        .bg-indigo-600 { background-color: #4f46e5; color: #ffffff; }
+        .bg-emerald-600 { background-color: #059669; color: #ffffff; }
+        .bg-amber-600 { background-color: #d97706; color: #ffffff; }
+        .bg-red-700 { background-color: #b91c1c; color: #ffffff; }
+        .bg-slate-100 { background-color: #f1f5f9; color: #334155; }
+        .rounded-2xl { border-radius: 1rem; }
+        .rounded-3xl { border-radius: 1.5rem; }
+        .rounded-xl { border-radius: 0.75rem; }
+        .border { border: 1px solid #e2e8f0; }
+        .flex { display: flex; }
+        .flex-wrap { flex-wrap: wrap; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-3 { gap: 0.75rem; }
+        .gap-4 { gap: 1rem; }
+        .p-4 { padding: 1rem; }
+        .p-5 { padding: 1.25rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-6 { margin-bottom: 1.5rem; }
+
         svg { max-width: 48px; max-height: 48px; }
         img { max-width: 100%; height: auto; }
         .nice-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -74,7 +123,7 @@
 <body class="flex flex-col min-h-screen bg-slate-50 relative overflow-x-hidden">
 
 <!-- خلفية لوجو الكنيسة الباهتة في منتصف الشاشة -->
-<div class="fixed inset-0 flex items-center justify-center pointer-events-none z-0 overflow-hidden no-print">
+<div id="bgWatermark" class="fixed inset-0 flex items-center justify-center pointer-events-none z-0 overflow-hidden no-print">
     <img src="logo.png" alt="" class="w-[360px] sm:w-[480px] md:w-[560px] max-w-[85vw] object-contain opacity-[0.11] select-none">
 </div>
 
@@ -1072,6 +1121,6 @@ function togglePasswordVisibilityInline() {
     </div>
 </div>
 
-<script src="app.js?v=46"></script>
+<script src="app.js?v=48"></script>
 </body>
 </html>
