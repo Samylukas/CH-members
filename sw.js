@@ -1,9 +1,9 @@
-// Service Worker - منظومة الخدمة والرعاية الكنسية (v48 Full Offline UI Fallback CSS)
-const CACHE_NAME = 'church-system-cache-v48';
+// Service Worker - منظومة الخدمة والرعاية الكنسية (v49 Visitations Role-Based Privacy Filter)
+const CACHE_NAME = 'church-system-cache-v49';
 const APP_SHELL = [
     './',
     './index.html',
-    './app.js?v=48',
+    './app.js?v=49',
     './style.css',
     './logo.png',
     './manifest.json'

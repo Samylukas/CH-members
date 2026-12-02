@@ -3935,12 +3935,48 @@ async function deleteRecord(id) {
     } catch (err) { alert("فشل الحذف"); } finally { showLoader(false); }
 }
 
+function filterVisitationsForCurrentUser(visitsList) {
+    if (!Array.isArray(visitsList)) return [];
+    if (isPriestOrAdminUser()) return visitsList;
+    if (!currentUser) return [];
+
+    const myNameNorm = normalizeArabic(currentUser.ServantName || "");
+    const role = String(currentUser.Role || "").trim();
+
+    // خادم الفصل يرى الزيارات التي سجلها بنفسه فقط (حماية لسرية تقارير الآباء الكهنة وباقي الخدام)
+    if (role === "Class_Servant") {
+        return visitsList.filter(v => normalizeArabic(v["VisitorName"]) === myNameNorm);
+    }
+
+    // أمين المرحلة أو أمين عام مدارس الأحد: يرى زياراته + زيارات مخدومي مراحله المسندة (مع استبعاد تقارير الكهنة والأدمن السرية)
+    const allowedStages = getUserAllowedStages(currentUser);
+    const scopedKidsIds = new Set();
+    const scopedKidsNames = new Set();
+    namesCacheData.forEach(kid => {
+        if (isMemberDeceased(kid) || kid["مدارس الأحد"] === "غير مشترك") return;
+        if (!allowedStages.some(st => normalizeArabic(st) === normalizeArabic(kid["المرحلة"]))) return;
+        if (kid["ID"]) scopedKidsIds.add(String(kid["ID"]).trim());
+        if (kid["الاسم ثلاثي"]) scopedKidsNames.add(normalizeArabic(kid["الاسم ثلاثي"]));
+    });
+
+    return visitsList.filter(v => {
+        const visitorNorm = normalizeArabic(v["VisitorName"] || "");
+        if (visitorNorm === myNameNorm) return true;
+        // استبعاد زيارات الآباء الكهنة والأدمن من الظهور لغيرهم
+        if (visitorNorm === "الادمن" || /^(?:قدس\s+)?(?:ابونا\s+)?(?:القمص|القس|ابونا)\b/.test(visitorNorm)) return false;
+        const vId = String(v["MemberID"] || "").trim();
+        const vName = normalizeArabic(v["MemberName"] || "");
+        return (vId && scopedKidsIds.has(vId)) || (vName && scopedKidsNames.has(vName));
+    });
+}
+
 function renderStandardCards() {
     if (currentTab === 'Names') return;
     const query = normalizeArabic(document.getElementById('searchInput')?.value || "").toLowerCase(), container = document.getElementById('standardCardsContainer');
     if (!container) return; container.innerHTML = "";
 
-    let filtered = rawData.filter(item => {
+    const baseList = (currentTab === "Visitations") ? filterVisitationsForCurrentUser(rawData) : rawData;
+    let filtered = baseList.filter(item => {
         if (currentTab === "Sunday_School") {
             if (!isStageAllowedForUser(item["Stage"], currentUser)) return false;
             if (currentUser.Role === "Class_Servant" && currentUser.AssignedClass && currentUser.AssignedClass !== "الكل" && item["ClassName"] !== currentUser.AssignedClass) return false;
@@ -3979,7 +4015,7 @@ function renderStandardCards() {
         else if (currentTab === "Visitations") details = `<p class="text-xs text-slate-600 mb-1 font-semibold">الخادم: ${item["VisitorName"]}</p><p class="text-xs text-slate-500">تاريخ الافتقاد: ${item["VisitDate"]}</p>`;
         else if (currentTab === "Meetings_Attendance") details = `<p class="text-xs text-slate-600 mb-1 font-semibold">${item["MeetingName"]} - <span class="font-bold ${item["Status"]==='حاضر'?'text-emerald-600':item["Status"]==='معتذر'?'text-amber-600':'text-rose-600'}">${item["Status"]}</span></p><p class="text-xs text-slate-500">التاريخ: ${item["MeetingDate"]}</p>`;
 
-        card.innerHTML = `<div><div class="flex justify-between items-start mb-3"><h4 class="font-black text-sm text-slate-800 truncate">${title}</h4><span class="text-[10px] font-mono font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded">#${idVal}</span></div><div class="mb-4">${details}</div></div><div class="flex justify-end gap-2 pt-3 border-t border-slate-100 no-print"><button onclick="editRecord(${idVal})" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-2.5 py-1.5 rounded-lg transition">تعديل</button>${(currentUser.Role === "Admin" || currentUser.Role === "Priest") ? `<button onclick="deleteRecord(${idVal})" class="text-xs font-bold text-rose-600 hover:text-rose-800 bg-rose-50 px-2.5 py-1.5 rounded-lg transition">حذف</button>` : ''}</div>`;
+        card.innerHTML = `<div><div class="flex justify-between items-start mb-3"><h4 class="font-black text-sm text-slate-800 truncate">${title}</h4><span class="text-[10px] font-mono font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded">#${idVal}</span></div><div class="mb-4">${details}</div></div><div class="flex justify-end gap-2 pt-3 border-t border-slate-100 no-print">${(currentTab !== "Visitations" || isPriestOrAdminUser() || normalizeArabic(item["VisitorName"]) === normalizeArabic(currentUser?.ServantName)) ? `<button onclick="editRecord(${idVal})" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-2.5 py-1.5 rounded-lg transition">تعديل</button>` : ''}${(currentUser.Role === "Admin" || currentUser.Role === "Priest") ? `<button onclick="deleteRecord(${idVal})" class="text-xs font-bold text-rose-600 hover:text-rose-800 bg-rose-50 px-2.5 py-1.5 rounded-lg transition">حذف</button>` : ''}</div>`;
         container.appendChild(card);
     });
 }
@@ -4082,13 +4118,14 @@ function sendAuditLog(actionType, targetSheet, recordDetails) {
 }
 
 function exportCurrentViewToExcel() {
-    if (!rawData || rawData.length === 0) {
+    const exportSource = (currentTab === "Visitations") ? filterVisitationsForCurrentUser(rawData) : rawData;
+    if (!exportSource || exportSource.length === 0) {
         alert("لا توجد بيانات متاحة للتصدير حالياً!");
         return;
     }
-    const headers = Object.keys(rawData[0]).filter(h => h !== "Password");
+    const headers = Object.keys(exportSource[0]).filter(h => h !== "Password");
     const csvRows = [headers.join(',')];
-    rawData.forEach(row => {
+    exportSource.forEach(row => {
         const vals = headers.map(h => {
             const val = String(row[h] ?? "").replace(/"/g, '""');
             return `"${val}"`;
