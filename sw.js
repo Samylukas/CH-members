@@ -1,9 +1,9 @@
-// Service Worker - منظومة الخدمة والرعاية الكنسية (v49 Visitations Role-Based Privacy Filter)
-const CACHE_NAME = 'church-system-cache-v49';
+// Service Worker - منظومة الخدمة والرعاية الكنسية (v50 Birthdays Hub Across Dashboard, Sunday School & Meetings)
+const CACHE_NAME = 'church-system-cache-v50';
 const APP_SHELL = [
     './',
     './index.html',
-    './app.js?v=49',
+    './app.js?v=50',
     './style.css',
     './logo.png',
     './manifest.json'

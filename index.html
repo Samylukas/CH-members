@@ -356,11 +356,13 @@ function togglePasswordVisibilityInline() {
                 <button id="btnSSReport" onclick="switchSSView('report')" class="px-3.5 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900">📑 تقرير الحضور المجمع (بفترة)</button>
                 <button id="btnSSHistory" onclick="switchSSView('history')" class="px-3.5 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900">🗃️ كشف الحصص السابقة</button>
                 <button id="btnSSCharts" onclick="switchSSView('charts')" class="px-3.5 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900">📊 الإحصائيات والرسوم البيانية</button>
+                <button id="btnSSBirthdays" onclick="switchSSView('birthdays')" class="px-3.5 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900">🎂 أعياد الميلاد</button>
             </div>
 
             <div id="meetingsViewSwitcher" class="flex items-center gap-1.5 bg-slate-200/80 p-1 rounded-xl hidden flex-wrap">
                 <button id="btnMeetingsLiveRoster" onclick="switchMeetingsView('live')" class="px-3.5 py-2 rounded-lg text-xs font-black transition bg-white text-amber-700 shadow-sm">📋 رصد حضور الاجتماع</button>
                 <button id="btnMeetingsHistory" onclick="switchMeetingsView('history')" class="px-3.5 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900">📊 سجل الاجتماعات (أسبوعي / شهري)</button>
+                <button id="btnMeetingsBirthdays" onclick="switchMeetingsView('birthdays')" class="px-3.5 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900">🎂 أعياد الميلاد</button>
                 <button id="btnMeetingsManage" onclick="switchMeetingsView('manage')" class="hidden px-3.5 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900">⚙️ إدارة الاجتماعات</button>
             </div>
 
@@ -966,6 +968,71 @@ function togglePasswordVisibilityInline() {
             <div id="servantsConfListContainer" class="space-y-3"></div>
         </div>
 
+        <!-- 4.7 قسم أعياد الميلاد (شامل: الرئيسية + مدارس الأحد + الخدام + الاجتماعات المختلفة) -->
+        <div id="birthdaysSection" class="hidden space-y-5 no-print">
+            <div class="bg-white/95 p-5 rounded-2xl border border-pink-200 shadow-sm space-y-4">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 pb-4 border-b border-slate-100">
+                    <div>
+                        <h3 id="bdaySectionTitle" class="text-base sm:text-lg font-black text-pink-900 flex items-center gap-2"><span>🎂</span> أعياد الميلاد</h3>
+                        <p id="bdaySectionSubtitle" class="text-[11px] text-slate-500 font-bold mt-0.5">متابعة أعياد ميلاد الشهر الحالي أو أي شهر آخر مع إرسال تهنئة فورية عبر واتساب</p>
+                    </div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" onclick="exportBirthdaysPdf()" class="bg-red-700 hover:bg-red-800 text-white px-4 py-2 rounded-xl font-bold text-xs shadow-sm transition flex items-center gap-1.5 cursor-pointer">📄 تصدير PDF رسمي</button>
+                        <button type="button" onclick="shareBirthdaysListWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-bold text-xs shadow-sm transition flex items-center gap-1.5 cursor-pointer">💬 إرسال القائمة واتساب</button>
+                        <button type="button" onclick="exportBirthdaysExcel()" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl font-bold text-xs shadow-sm transition flex items-center gap-1.5 cursor-pointer">📥 تصدير Excel</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">اختر الشهر</label>
+                        <select id="bdayMonthSelect" onchange="renderBirthdaysView()" class="w-full p-2.5 bg-pink-50/50 border border-pink-200 rounded-xl text-xs font-black text-pink-950 outline-none focus:ring-2 focus:ring-pink-500">
+                            <option value="1">يناير (شهر 1)</option>
+                            <option value="2">فبراير (شهر 2)</option>
+                            <option value="3">مارس (شهر 3)</option>
+                            <option value="4">أبريل (شهر 4)</option>
+                            <option value="5">مايو (شهر 5)</option>
+                            <option value="6">يونيو (شهر 6)</option>
+                            <option value="7">يوليو (شهر 7)</option>
+                            <option value="8">أغسطس (شهر 8)</option>
+                            <option value="9">سبتمبر (شهر 9)</option>
+                            <option value="10">أكتوبر (شهر 10)</option>
+                            <option value="11">نوفمبر (شهر 11)</option>
+                            <option value="12">ديسمبر (شهر 12)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">النطاق / الاجتماع</label>
+                        <select id="bdayScopeSelect" onchange="onBdayScopeChange()" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-pink-500"></select>
+                    </div>
+                    <div id="bdayStageWrap" class="hidden">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">المرحلة الدراسية</label>
+                        <select id="bdayStageFilter" onchange="onBdayStageFilterChange(this.value)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-pink-500"></select>
+                    </div>
+                    <div id="bdayGradeWrap" class="hidden">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">الصف الدراسي</label>
+                        <select id="bdayGradeFilter" onchange="renderBirthdaysView()" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-pink-500"></select>
+                    </div>
+                    <div id="bdayGenderWrap" class="hidden">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">النوع</label>
+                        <select id="bdayGenderFilter" onchange="renderBirthdaysView()" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-pink-500">
+                            <option value="">الكل (بنين وبنات)</option>
+                            <option value="ذكر">بنين فقط</option>
+                            <option value="انثي">بنات فقط</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">بحث سريع بالاسم أو الموبايل</label>
+                        <input type="text" id="bdaySearchInput" oninput="onBdaySearchInput()" placeholder="🔍 اكتب الاسم أو رقم الموبايل..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-pink-500">
+                    </div>
+                </div>
+            </div>
+
+            <div id="bdayKpiCards" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+            <div id="bdayCardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
         <!-- 5. قسم كشف أرباب الأسر -->
         <div id="namesRosterSection" class="hidden space-y-4">
             <div class="bg-white/95 p-4 rounded-2xl border border-slate-200 shadow-sm no-print">
@@ -1121,6 +1188,6 @@ function togglePasswordVisibilityInline() {
     </div>
 </div>
 
-<script src="app.js?v=49"></script>
+<script src="app.js?v=50"></script>
 </body>
 </html>

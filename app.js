@@ -188,7 +188,8 @@ const ICONS = {
     meetings: `<svg class="w-12 h-12 inline-block text-amber-500" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>`,
     servants: `<svg class="w-12 h-12 inline-block text-purple-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>`,
     audit: `<svg class="w-12 h-12 inline-block text-slate-700" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>`,
-    cross: `<svg class="w-12 h-12 inline-block text-purple-700" fill="currentColor" viewBox="0 0 24 24"><path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6V2z"/></svg>`
+    cross: `<svg class="w-12 h-12 inline-block text-purple-700" fill="currentColor" viewBox="0 0 24 24"><path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6V2z"/></svg>`,
+    birthdays: `<svg class="w-12 h-12 inline-block text-pink-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 6c1.11 0 2-.9 2-2 0-.38-.1-.73-.29-1.03L12 0l-1.71 2.97c-.19.3-.29.65-.29 1.03 0 1.1.9 2 2 2zm4.6 9.99l-1.07-1.07-1.08 1.07c-1.3 1.3-3.58 1.31-4.89 0l-1.07-1.07-1.09 1.07C6.75 16.64 5.88 17 4.96 17c-.73 0-1.4-.23-1.96-.61V21c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-4.61c-.56.38-1.23.61-1.96.61-.92 0-1.79-.36-2.44-1.01zM18 9h-5V7h-2v2H6c-1.66 0-3 1.34-3 3v1.54c0 1.08.88 1.96 1.96 1.96.52 0 1.02-.2 1.38-.57l2.14-2.13 2.13 2.13c.74.74 2.03.74 2.77 0l2.14-2.13 2.13 2.13c.37.37.86.57 1.38.57 1.08 0 1.96-.88 1.96-1.96V12C21 10.34 19.66 9 18 9z"/></svg>`
 };
 const STAGE_GRADES = { "حضانة": ["بيبي كلاس", "أولى حضانة", "ثانية حضانة"], "ابتدائي": ["الصف الأول", "الصف الثاني", "الصف الثالث", "الصف الرابع", "الصف الخامس", "الصف السادس"], "إعدادي": ["الصف الأول الإعدادي", "الصف الثاني الإعدادي", "الصف الثالث الإعدادي"], "ثانوي": ["الصف الأول الثانوي", "الصف الثاني الثانوي", "الصف الثالث الثانوي"], "جامعي": ["الفرقة الأولى", "الفرقة الثانية", "الفرقة الثالثة", "الفرقة الرابعة", "بكالوريوس / تخرج"], "خريجين": ["خريج"] };
 const TABS_INFO = {
@@ -198,6 +199,7 @@ const TABS_INFO = {
     "Meetings_Attendance": { label: "حضور الاجتماعات", desc: "اجتماع الخدام والشباب ودرس الكتاب", svg: ICONS.meetings, accent: "from-amber-500 to-orange-600", iconBg: "bg-amber-50 ring-amber-100", hoverText: "group-hover:text-amber-700", roles: ["Admin", "Priest", "SundaySchool_Admin", "Stage_Leader", "Class_Servant"], meetingAccessCheck: true },
     "Servants": { label: "إدارة الخدام", desc: "توزيع الصلاحيات وربط الخدام", svg: ICONS.servants, accent: "from-purple-500 to-violet-600", iconBg: "bg-purple-50 ring-purple-100", hoverText: "group-hover:text-purple-700", roles: ["Admin"] },
     "Audit_Log": { label: "سجل المراقبة", desc: "متابعة دخول الخدام والتعديلات", svg: ICONS.audit, accent: "from-slate-600 to-slate-800", iconBg: "bg-slate-100 ring-slate-200", hoverText: "group-hover:text-slate-900", roles: ["Admin"] },
+    "Birthdays": { label: "أعياد الميلاد", desc: "أعياد ميلاد الشهر والتهنئة الفورية", svg: ICONS.birthdays, accent: "from-pink-500 to-rose-600", iconBg: "bg-pink-50 ring-pink-100", hoverText: "group-hover:text-pink-700", roles: ["Admin", "Priest", "SundaySchool_Admin", "Stage_Leader", "Class_Servant"] },
     "Confessions": { label: "سجل الاعترافات", desc: "سجل اعترافات الأبناء (للآباء الكهنة فقط)", svg: ICONS.cross, accent: "from-purple-600 to-indigo-700", iconBg: "bg-purple-50 ring-purple-200", hoverText: "group-hover:text-purple-800", roles: ["Priest", "Admin"], priestOnly: true }
 };
 
@@ -543,7 +545,7 @@ function loadSection(sectionKey) {
     if (info) document.getElementById('currentTabTitle').innerHTML = `${info.label}`;
 
     ['namesViewSwitcher', 'ssViewSwitcher', 'meetingsViewSwitcher', 'visitationsViewSwitcher', 'servantsViewSwitcher'].forEach(id => { const el = document.getElementById(id); el?.classList.add('hidden'); el?.classList.remove('flex'); });
-    ['sundaySchoolLiveSection', 'sundaySchoolReportSection', 'sundaySchoolChartsSection', 'servantsMeetingLiveSection', 'meetingsHistorySection', 'meetingsManageSection', 'visitationDashboardSection', 'visitationReportsSection', 'priestConfessionsSection', 'servantsConfessionsSection', 'namesRosterSection', 'namesFilterSection', 'namesPlaceholder', 'familyResultsContainer', 'standardSearchContainer', 'standardCardsContainer'].forEach(id => {
+    ['sundaySchoolLiveSection', 'sundaySchoolReportSection', 'sundaySchoolChartsSection', 'servantsMeetingLiveSection', 'meetingsHistorySection', 'meetingsManageSection', 'visitationDashboardSection', 'visitationReportsSection', 'priestConfessionsSection', 'servantsConfessionsSection', 'birthdaysSection', 'namesRosterSection', 'namesFilterSection', 'namesPlaceholder', 'familyResultsContainer', 'standardSearchContainer', 'standardCardsContainer'].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.classList.add('hidden'); if (id === 'sundaySchoolChartsSection') el.style.display = 'none'; }
     });
@@ -552,11 +554,11 @@ function loadSection(sectionKey) {
     const btnAdd = document.getElementById('btnAddNewRecord');
     const btnExp = document.getElementById('btnExportExcel');
     if (btnAdd) {
-        if (sectionKey === 'Audit_Log' || sectionKey === 'Confessions') btnAdd.classList.add('hidden');
+        if (sectionKey === 'Audit_Log' || sectionKey === 'Confessions' || sectionKey === 'Birthdays') btnAdd.classList.add('hidden');
         else btnAdd.classList.remove('hidden');
     }
     if (btnExp) {
-        if (sectionKey === 'Confessions') btnExp.classList.add('hidden');
+        if (sectionKey === 'Confessions' || sectionKey === 'Birthdays') btnExp.classList.add('hidden');
         else btnExp.classList.remove('hidden');
     }
 
@@ -565,6 +567,7 @@ function loadSection(sectionKey) {
     else if (sectionKey === 'Meetings_Attendance') { const sw = document.getElementById('meetingsViewSwitcher'); sw?.classList.remove('hidden'); sw?.classList.add('flex'); document.getElementById('btnPrintMeetings')?.classList.remove('hidden'); document.getElementById('btnPdfMeetings')?.classList.remove('hidden'); switchMeetingsView('live'); }
     else if (sectionKey === 'Visitations') { const sw = document.getElementById('visitationsViewSwitcher'); sw?.classList.remove('hidden'); sw?.classList.add('flex'); document.getElementById('btnPrintVisitReport')?.classList.remove('hidden'); document.getElementById('btnPdfVisitReport')?.classList.remove('hidden'); switchVisitationsView('dashboard'); }
     else if (sectionKey === 'Confessions') { document.getElementById('priestConfessionsSection')?.classList.remove('hidden'); }
+    else if (sectionKey === 'Birthdays') { document.getElementById('birthdaysSection')?.classList.remove('hidden'); }
     else if (sectionKey === 'Servants') { const sw = document.getElementById('servantsViewSwitcher'); sw?.classList.remove('hidden'); sw?.classList.add('flex'); switchServantsView('list'); }
     else { document.getElementById('standardSearchContainer')?.classList.remove('hidden'); document.getElementById('standardCardsContainer')?.classList.remove('hidden'); const sInp = document.getElementById('searchInput'); if (sInp) sInp.value = ""; }
     loadData();
@@ -1206,13 +1209,13 @@ function ensureChartJsLoaded() {
 
 function switchSSView(view) {
     currentSSView = view;
-    const btnLive = document.getElementById('btnSSLiveRoster'), btnRep = document.getElementById('btnSSReport'), btnHist = document.getElementById('btnSSHistory'), btnCharts = document.getElementById('btnSSCharts');
+    const btnLive = document.getElementById('btnSSLiveRoster'), btnRep = document.getElementById('btnSSReport'), btnHist = document.getElementById('btnSSHistory'), btnCharts = document.getElementById('btnSSCharts'), btnBday = document.getElementById('btnSSBirthdays');
     const liveSec = document.getElementById('sundaySchoolLiveSection'), repSec = document.getElementById('sundaySchoolReportSection'), cardsSec = document.getElementById('standardCardsContainer');
-    const searchSec = document.getElementById('standardSearchContainer'), chartsSec = ensureChartsSectionExists();
+    const searchSec = document.getElementById('standardSearchContainer'), chartsSec = ensureChartsSectionExists(), bdaySec = document.getElementById('birthdaysSection');
     const btnAdd = document.getElementById('btnAddNewRecord');
 
-    [btnLive, btnRep, btnHist, btnCharts].forEach(btn => { if (btn) btn.className = "px-3.5 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900"; });
-    liveSec?.classList.add('hidden'); repSec?.classList.add('hidden'); cardsSec?.classList.add('hidden'); searchSec?.classList.add('hidden');
+    [btnLive, btnRep, btnHist, btnCharts, btnBday].forEach(btn => { if (btn) btn.className = "px-3.5 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900"; });
+    liveSec?.classList.add('hidden'); repSec?.classList.add('hidden'); cardsSec?.classList.add('hidden'); searchSec?.classList.add('hidden'); bdaySec?.classList.add('hidden');
     if (chartsSec) { chartsSec.classList.add('hidden'); chartsSec.style.display = 'none'; }
     btnAdd?.classList.add('hidden');
 
@@ -1220,6 +1223,7 @@ function switchSSView(view) {
     else if (view === 'report') { if (btnRep) btnRep.className = "px-3.5 py-2 rounded-lg text-xs font-black transition bg-white text-indigo-700 shadow-sm"; repSec?.classList.remove('hidden'); initSSReportView(); }
     else if (view === 'history') { if (btnHist) btnHist.className = "px-3.5 py-2 rounded-lg text-xs font-black transition bg-white text-blue-700 shadow-sm"; cardsSec?.classList.remove('hidden'); searchSec?.classList.remove('hidden'); btnAdd?.classList.remove('hidden'); renderStandardCards(); }
     else if (view === 'charts') { if (btnCharts) btnCharts.className = "px-3.5 py-2 rounded-lg text-xs font-black transition bg-white text-blue-700 shadow-sm"; if (chartsSec) { chartsSec.classList.remove('hidden'); chartsSec.style.display = 'block'; } initSSChartsView(); }
+    else if (view === 'birthdays') { if (btnBday) btnBday.className = "px-3.5 py-2 rounded-lg text-xs font-black transition bg-white text-pink-700 shadow-sm"; bdaySec?.classList.remove('hidden'); initBirthdaysView('sunday_school'); }
 }
 
 async function initSundaySchoolLiveView() {
@@ -2006,9 +2010,11 @@ function switchMeetingsView(view) {
     currentMeetingsView = view;
     const btnLive = document.getElementById('btnMeetingsLiveRoster');
     const btnHist = document.getElementById('btnMeetingsHistory');
+    const btnBday = document.getElementById('btnMeetingsBirthdays');
     const btnManage = document.getElementById('btnMeetingsManage');
     const liveSec = document.getElementById('servantsMeetingLiveSection');
     const histSec = document.getElementById('meetingsHistorySection');
+    const bdaySec = document.getElementById('birthdaysSection');
     const manageSec = document.getElementById('meetingsManageSection');
     const cardsSec = document.getElementById('standardCardsContainer');
     const searchSec = document.getElementById('standardSearchContainer');
@@ -2021,6 +2027,7 @@ function switchMeetingsView(view) {
     btnAdd?.classList.add('hidden');
     liveSec?.classList.add('hidden');
     histSec?.classList.add('hidden');
+    bdaySec?.classList.add('hidden');
     manageSec?.classList.add('hidden');
     btnPrint?.classList.add('hidden');
     btnPdf?.classList.add('hidden');
@@ -2030,7 +2037,7 @@ function switchMeetingsView(view) {
         else btnManage.classList.add('hidden');
     }
 
-    [btnLive, btnHist, btnManage].forEach(b => {
+    [btnLive, btnHist, btnBday, btnManage].forEach(b => {
         if (b) b.className = b.classList.contains('hidden')
             ? "hidden px-3.5 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900"
             : "px-3.5 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900";
@@ -2042,6 +2049,10 @@ function switchMeetingsView(view) {
         btnPrint?.classList.remove('hidden');
         btnPdf?.classList.remove('hidden');
         initServantsMeetingLiveView();
+    } else if (view === 'birthdays') {
+        if (btnBday) btnBday.className = "px-3.5 py-2 rounded-lg text-xs font-black transition bg-white text-pink-700 shadow-sm";
+        bdaySec?.classList.remove('hidden');
+        initBirthdaysView('meetings');
     } else if (view === 'manage' && currentUser && currentUser.Role === "Admin") {
         if (btnManage) btnManage.className = "px-3.5 py-2 rounded-lg text-xs font-black transition bg-white text-amber-700 shadow-sm";
         manageSec?.classList.remove('hidden');
@@ -4146,6 +4157,15 @@ function exportCurrentViewToExcel() {
 
 async function loadData(force = false) {
     if (!currentTab) return;
+    if (currentTab === 'Birthdays') {
+        showLoader(true);
+        try {
+            await initBirthdaysView('dashboard', force);
+        } finally {
+            showLoader(false);
+        }
+        return;
+    }
     showLoader(true);
     let attempts = 0, success = false;
     while (attempts < 3 && !success) {
@@ -4178,10 +4198,12 @@ async function loadData(force = false) {
                     if (currentSSView === 'live') initSundaySchoolLiveView();
                     else if (currentSSView === 'report') initSSReportView();
                     else if (currentSSView === 'charts') initSSChartsView();
+                    else if (currentSSView === 'birthdays') initBirthdaysView('sunday_school');
                     else renderStandardCards();
                 } else if (currentTab === 'Meetings_Attendance') {
                     await loadMeetingsCatalogFromServer();
                     if (currentMeetingsView === 'live') initServantsMeetingLiveView();
+                    else if (currentMeetingsView === 'birthdays') initBirthdaysView('meetings');
                     else if (currentMeetingsView === 'manage') initMeetingsManageView();
                     else initMeetingsHistoryView();
                 } else if (currentTab === 'Visitations') {
@@ -4214,13 +4236,17 @@ function showLoader(s) {
     if (currentTab === 'Names') {
         if (currentNamesView === 'roster') document.getElementById('namesRosterSection')?.classList.toggle('hidden', s);
         else document.getElementById('familyResultsContainer')?.classList.toggle('hidden', s);
+    } else if (currentTab === 'Birthdays') {
+        document.getElementById('birthdaysSection')?.classList.toggle('hidden', s);
     } else if (currentTab === 'Sunday_School') {
         if (currentSSView === 'live') document.getElementById('sundaySchoolLiveSection')?.classList.toggle('hidden', s);
         else if (currentSSView === 'report') document.getElementById('sundaySchoolReportSection')?.classList.toggle('hidden', s);
         else if (currentSSView === 'charts') document.getElementById('sundaySchoolChartsSection')?.classList.toggle('hidden', s);
+        else if (currentSSView === 'birthdays') document.getElementById('birthdaysSection')?.classList.toggle('hidden', s);
         else document.getElementById('standardCardsContainer')?.classList.toggle('hidden', s);
     } else if (currentTab === 'Meetings_Attendance') {
         if (currentMeetingsView === 'live') document.getElementById('servantsMeetingLiveSection')?.classList.toggle('hidden', s);
+        else if (currentMeetingsView === 'birthdays') document.getElementById('birthdaysSection')?.classList.toggle('hidden', s);
         else if (currentMeetingsView === 'manage') document.getElementById('meetingsManageSection')?.classList.toggle('hidden', s);
         else document.getElementById('meetingsHistorySection')?.classList.toggle('hidden', s);
     } else if (currentTab === 'Visitations') {
@@ -6212,6 +6238,526 @@ function exportFilteredResultsPdf() {
     const areaVal = areaQ || "كل المناطق";
     const ageVal = document.getElementById('filterAgeGroup')?.options[document.getElementById('filterAgeGroup')?.selectedIndex]?.text || "كل الأعمار";
     exportFamiliesMapToPdf(familiesMap, `بيان فرز السجلات: [${areaVal} - ${ageVal}]`);
+}
+
+
+
+// ==================== منظومة أعياد الميلاد (الرئيسية + مدارس الأحد + الخدام + الاجتماعات) (v50) ====================
+let currentBirthdaysContext = "dashboard"; // 'dashboard' | 'sunday_school' | 'meetings'
+let currentBirthdaysRows = [];
+const ARABIC_MONTH_NAMES = ["", "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+const debouncedRenderBirthdays = createDebounce(() => renderBirthdaysView(), 150);
+function onBdaySearchInput() { debouncedRenderBirthdays(); }
+
+function extractBirthMonthDayYear(member) {
+    if (!member) return null;
+    const dobFormatted = formatDisplayDate(member["تاريخ الميلاد"]);
+    if (dobFormatted) {
+        const m = dobFormatted.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+        if (m) {
+            const day = parseInt(m[1], 10), month = parseInt(m[2], 10), year = parseInt(m[3], 10);
+            if (month >= 1 && month <= 12 && day >= 1 && day <= 31 && year >= 1900 && year <= 2030) {
+                return { day, month, year, dobStr: dobFormatted };
+            }
+        }
+    }
+    // استخراج تاريخ الميلاد تلقائياً من الرقم القومي (14 رقم) إن لم يكن مسجلاً في خانة تاريخ الميلاد
+    const nid = String(member["الرقم القومي"] || "").trim().replace(/\D/g, '');
+    if (nid.length === 14 && (nid[0] === '2' || nid[0] === '3')) {
+        const century = nid[0] === '2' ? 1900 : 2000;
+        const year = century + parseInt(nid.substring(1, 3), 10);
+        const month = parseInt(nid.substring(3, 5), 10);
+        const day = parseInt(nid.substring(5, 7), 10);
+        if (month >= 1 && month <= 12 && day >= 1 && day <= 31 && year >= 1900 && year <= 2030) {
+            return {
+                day,
+                month,
+                year,
+                dobStr: `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`
+            };
+        }
+    }
+    return null;
+}
+
+async function ensureBirthdaysDataLoaded(force = false) {
+    if (force || namesCacheData.length === 0) {
+        try {
+            const [res, famRes] = await Promise.all([
+                apiFetch(`${API_URL}?sheet=Names`),
+                apiFetch(`${API_URL}?sheet=${encodeURIComponent("Family name")}`).catch(() => ({ status: "err" }))
+            ]);
+            if (res.status === "success") {
+                namesCacheData = ((famRes.status === "success") ? mergeFamilySheetIntoNames(res.data, famRes.data) : res.data).map(sanitizeRecordFields);
+            }
+        } catch (e) {}
+    }
+    if (force || servantsCacheData.length === 0) {
+        try {
+            const res = await apiFetch(`${API_URL}?sheet=Servants`);
+            if (res.status === "success" && Array.isArray(res.data)) servantsCacheData = res.data;
+        } catch (e) {}
+    }
+}
+
+function buildBirthdaysScopeOptions(contextMode) {
+    const options = [];
+    const role = String(currentUser?.Role || "").trim();
+    const isAdminOrPriest = isPriestOrAdminUser();
+    const allowedMeetings = getAllowedMeetingsForUser(currentUser);
+
+    if (contextMode === "sunday_school") {
+        options.push({ value: "sunday_school", label: "📚 مخدومو مدارس الأحد (حسب النطاق)" });
+        if (isAdminOrPriest || role === "SundaySchool_Admin" || role === "Stage_Leader") {
+            options.push({ value: "servants_scope", label: "🛡️ خدام الخدمة / المرحلة" });
+        }
+        return options;
+    }
+
+    if (contextMode === "meetings") {
+        allowedMeetings.forEach(m => {
+            options.push({ value: `meeting:${m.key}`, label: `🗓️ ${m.name}` });
+        });
+        if (options.length === 0) {
+            options.push({ value: "servants_active", label: "🛡️ الخدام النشطون" });
+        }
+        return options;
+    }
+
+    // Main Dashboard (Birthdays)
+    if (isAdminOrPriest) {
+        options.push({ value: "all_church", label: "⛪ كل شعب الكنيسة" });
+        options.push({ value: "servants_active", label: "🛡️ الخدام النشطون" });
+        options.push({ value: "sunday_school", label: "📚 مدارس الأحد (فلتر بالمرحلة والصف)" });
+        options.push({ value: "meeting:youth", label: "🎓 اجتماع الشباب والجامعة" });
+        options.push({ value: "meeting:women", label: "👩 اجتماع السيدات" });
+        options.push({ value: "deacons", label: "✝️ الشمامسة" });
+    } else if (role === "SundaySchool_Admin") {
+        options.push({ value: "sunday_school", label: "📚 مخدومو مدارس الأحد (ضمن النطاق)" });
+        options.push({ value: "servants_active", label: "🛡️ الخدام النشطون" });
+        allowedMeetings.forEach(m => {
+            if (m.key !== "servants") options.push({ value: `meeting:${m.key}`, label: `🗓️ ${m.name}` });
+        });
+    } else if (role === "Stage_Leader") {
+        options.push({ value: "sunday_school", label: `📚 مخدومو مرحلتي (${currentUser.AssignedStage || 'المرحلة'})` });
+        options.push({ value: "servants_scope", label: "🛡️ خدام مرحلتي" });
+        allowedMeetings.forEach(m => {
+            if (m.key !== "servants") options.push({ value: `meeting:${m.key}`, label: `🗓️ ${m.name}` });
+        });
+    } else {
+        // Class_Servant
+        options.push({ value: "sunday_school", label: `📚 مخدومو فصلي (${currentUser.AssignedStage || ''}${currentUser.AssignedGrade && currentUser.AssignedGrade !== 'الكل' ? ' - ' + currentUser.AssignedGrade : ''})` });
+        allowedMeetings.forEach(m => {
+            if (m.key !== "servants") options.push({ value: `meeting:${m.key}`, label: `🗓️ ${m.name}` });
+        });
+    }
+    return options;
+}
+
+async function initBirthdaysView(contextMode = "dashboard", force = false) {
+    currentBirthdaysContext = contextMode;
+    await ensureBirthdaysDataLoaded(force);
+
+    const monthSel = document.getElementById('bdayMonthSelect');
+    if (monthSel && !monthSel.dataset.initialized) {
+        monthSel.value = String(new Date().getMonth() + 1);
+        monthSel.dataset.initialized = "1";
+    }
+
+    const scopeSel = document.getElementById('bdayScopeSelect');
+    const scopeOpts = buildBirthdaysScopeOptions(contextMode);
+    if (scopeSel) {
+        scopeSel.innerHTML = scopeOpts.map(o => `<option value="${o.value}">${o.label}</option>`).join('');
+        if (contextMode === "meetings" && currentSelectedMeetingKey) {
+            const desired = `meeting:${currentSelectedMeetingKey}`;
+            if (scopeOpts.some(o => o.value === desired)) scopeSel.value = desired;
+        }
+        scopeSel.disabled = scopeOpts.length <= 1;
+    }
+
+    // تهيئة فلاتر المرحلة والصف والنوع لمدارس الأحد
+    const stageSel = document.getElementById('bdayStageFilter');
+    const gradeSel = document.getElementById('bdayGradeFilter');
+    const genderSel = document.getElementById('bdayGenderFilter');
+    const allowedStages = getUserAllowedStages(currentUser);
+
+    if (stageSel) {
+        if (allowedStages.length === 1) {
+            stageSel.innerHTML = `<option value="${allowedStages[0]}">${allowedStages[0]}</option>`;
+            stageSel.value = allowedStages[0];
+            stageSel.disabled = true;
+        } else {
+            stageSel.innerHTML = `<option value="">كل المراحل المصرح بها</option>` + allowedStages.map(s => `<option value="${s}">${s}</option>`).join('');
+            stageSel.disabled = false;
+            if (contextMode === "sunday_school") {
+                const ssStg = document.getElementById('ssFilterStage')?.value || "";
+                if (ssStg && allowedStages.includes(ssStg)) stageSel.value = ssStg;
+            }
+        }
+        populateBdayGrades(stageSel.value);
+    }
+
+    if (gradeSel && contextMode === "sunday_school" && !gradeSel.disabled) {
+        const ssGrd = document.getElementById('ssFilterGrade')?.value || "";
+        if (ssGrd) gradeSel.value = ssGrd;
+    }
+
+    if (genderSel) {
+        const assignedClsNorm = normalizeArabic(currentUser?.AssignedClass || "");
+        const forcedGender = (currentUser?.Role === "Class_Servant" || currentUser?.Role === "Stage_Leader")
+            ? (assignedClsNorm === "بنين" ? "ذكر" : assignedClsNorm === "بنات" ? "انثي" : "")
+            : "";
+        if (forcedGender) {
+            genderSel.value = forcedGender;
+            genderSel.disabled = true;
+        } else {
+            genderSel.disabled = false;
+            if (contextMode === "sunday_school") {
+                genderSel.value = document.getElementById('ssFilterGender')?.value || "";
+            }
+        }
+    }
+
+    onBdayScopeChange();
+}
+
+function populateBdayGrades(stage) {
+    const grdSel = document.getElementById('bdayGradeFilter');
+    if (!grdSel) return;
+    if (!stage) {
+        grdSel.innerHTML = `<option value="">كل الصفوف</option>`;
+        grdSel.disabled = true;
+    } else {
+        grdSel.innerHTML = `<option value="">كل الصفوف</option>` + (STAGE_GRADES[stage] || []).map(g => `<option value="${g}">${g}</option>`).join('');
+        if (currentUser?.Role === "Class_Servant" && currentUser.AssignedGrade && currentUser.AssignedGrade !== "الكل") {
+            grdSel.value = currentUser.AssignedGrade;
+            grdSel.disabled = true;
+        } else {
+            grdSel.disabled = false;
+        }
+    }
+}
+
+function onBdayStageFilterChange(stage) {
+    populateBdayGrades(stage);
+    renderBirthdaysView();
+}
+
+function onBdayScopeChange() {
+    const scopeVal = document.getElementById('bdayScopeSelect')?.value || "";
+    const showSSFilters = (scopeVal === "sunday_school");
+    document.getElementById('bdayStageWrap')?.classList.toggle('hidden', !showSSFilters);
+    document.getElementById('bdayGradeWrap')?.classList.toggle('hidden', !showSSFilters);
+    document.getElementById('bdayGenderWrap')?.classList.toggle('hidden', !showSSFilters);
+    renderBirthdaysView();
+}
+
+function getMembersForBirthdayScope(scopeVal) {
+    const aliveMembers = namesCacheData.filter(m => !isMemberDeceased(m));
+
+    if (scopeVal === "all_church") {
+        return aliveMembers.map(m => ({ member: m, tag: m["المرحلة"] ? `${m["المرحلة"]}${m["الصف"] ? ' - ' + m["الصف"] : ''}` : (getMemberArea(m) || "شعب الكنيسة") }));
+    }
+
+    if (scopeVal === "servants_active" || scopeVal === "servants_scope" || scopeVal === "meeting:servants") {
+        const allowedStages = getUserAllowedStages(currentUser);
+        const targetServants = servantsCacheData.filter(s => {
+            if (String(s["Status"] || "").trim() === "موقوف") return false;
+            if (String(s["Username"] || "").trim().toLowerCase() === "admin" || s["Role"] === "Admin") return false;
+            if (scopeVal === "servants_scope" && !isPriestOrAdminUser() && currentUser?.Role === "Stage_Leader") {
+                const st = normalizeArabic(s["AssignedStage"] || "");
+                return allowedStages.some(a => st.includes(normalizeArabic(a)));
+            }
+            return true;
+        });
+
+        const matchedList = [];
+        const seenIds = new Set();
+        targetServants.forEach(s => {
+            const normS = normalizeArabic(s["ServantName"] || "");
+            const sTokens = normS.split(" ").filter(Boolean);
+            const m = aliveMembers.find(x => {
+                const mNorm = normalizeArabic(x["الاسم ثلاثي"]);
+                if (mNorm === normS) return true;
+                const mTokens = mNorm.split(" ").filter(Boolean);
+                return sTokens.length >= 3 && mTokens.length >= 3 && sTokens.slice(0, 3).join(" ") === mTokens.slice(0, 3).join(" ");
+            });
+            if (m) {
+                const key = String(m["ID"] || normS);
+                if (!seenIds.has(key)) {
+                    seenIds.add(key);
+                    const sc = [s["AssignedStage"], s["AssignedGrade"], s["AssignedClass"]].filter(v => v && v !== "الكل").join(" - ") || "خادم";
+                    matchedList.push({ member: m, tag: `🛡️ ${sc}` });
+                }
+            }
+        });
+        return matchedList;
+    }
+
+    if (scopeVal === "sunday_school") {
+        const stage = document.getElementById('bdayStageFilter')?.value || "";
+        const grade = document.getElementById('bdayGradeFilter')?.value || "";
+        const gender = document.getElementById('bdayGenderFilter')?.value || "";
+        const allowedStages = getUserAllowedStages(currentUser);
+
+        return aliveMembers.filter(kid => {
+            if (kid["مدارس الأحد"] === "غير مشترك") return false;
+            if (!allowedStages.some(st => normalizeArabic(st) === normalizeArabic(kid["المرحلة"]))) return false;
+            if (stage && normalizeArabic(kid["المرحلة"]) !== normalizeArabic(stage)) return false;
+            if (grade && normalizeArabic(kid["الصف"]) !== normalizeArabic(grade)) return false;
+            if (gender && normalizeGender(kid["ذكر/انثي"]) !== gender) return false;
+            return true;
+        }).map(kid => ({
+            member: kid,
+            tag: `🎓 ${kid["المرحلة"] || ""}${kid["الصف"] ? ' - ' + kid["الصف"] : ''}`
+        }));
+    }
+
+    if (scopeVal === "deacons" || scopeVal === "meeting:deacons_weekly" || scopeVal === "meeting:deacons_monthly") {
+        const deaconsRanks = ["ابصلتس", "اغنسطس", "ايبودياكون", "دياكون", "شماس"];
+        return aliveMembers.filter(m => {
+            const rk = normalizeArabic(m["الرتبة الكنسية"] || "");
+            return deaconsRanks.some(d => rk.includes(d));
+        }).map(m => ({ member: m, tag: `✝️ ${m["الرتبة الكنسية"] || "شماس"}` }));
+    }
+
+    if (scopeVal === "meeting:youth") {
+        return aliveMembers.filter(m => {
+            const st = normalizeArabic(m["المرحلة"] || "");
+            if (st === "جامعي" || st === "خريجين") return true;
+            const age = calculateAge(m["تاريخ الميلاد"], m["الرقم القومي"]);
+            return age !== null && age >= 19 && age <= 30;
+        }).map(m => ({ member: m, tag: `🎓 ${m["المرحلة"] || "شباب"}` }));
+    }
+
+    if (scopeVal === "meeting:women") {
+        return aliveMembers.filter(m => {
+            if (normalizeGender(m["ذكر/انثي"]) !== "انثي") return false;
+            const ms = normalizeArabic(m["الحالة الاجتماعية"] || "");
+            if (ms === "متزوجه" || ms === "ارمله") return true;
+            const age = calculateAge(m["تاريخ الميلاد"], m["الرقم القومي"]);
+            return age !== null && age >= 23;
+        }).map(m => ({ member: m, tag: `👩 ${m["الحالة الاجتماعية"] || "سيدات"} | 📍 ${getMemberArea(m) || "-"}` }));
+    }
+
+    // أي اجتماع عام آخر (درس الكتاب / الأسرة / الصلاة مساء السبت / اجتماع مضاف من الأدمن)
+    if (scopeVal.startsWith("meeting:")) {
+        const mKey = scopeVal.slice(8);
+        const mObj = MEETINGS_CATALOG.find(x => x.key === mKey);
+        if (mObj?.audience === "women") {
+            return getMembersForBirthdayScope("meeting:women");
+        }
+        return aliveMembers.map(m => ({ member: m, tag: `📍 ${getMemberArea(m) || "شعب الكنيسة"}` }));
+    }
+
+    return aliveMembers.map(m => ({ member: m, tag: `📍 ${getMemberArea(m) || "-"}` }));
+}
+
+function renderBirthdaysView() {
+    const monthNum = parseInt(document.getElementById('bdayMonthSelect')?.value || String(new Date().getMonth() + 1), 10);
+    const scopeVal = document.getElementById('bdayScopeSelect')?.value || "";
+    const searchQ = normalizeArabic(document.getElementById('bdaySearchInput')?.value || "").toLowerCase();
+    const kpiEl = document.getElementById('bdayKpiCards');
+    const container = document.getElementById('bdayCardsContainer');
+    const titleEl = document.getElementById('bdaySectionTitle');
+    if (!container) return;
+
+    const monthName = ARABIC_MONTH_NAMES[monthNum] || `شهر ${monthNum}`;
+    if (titleEl) titleEl.innerHTML = `<span>🎂</span> أعياد ميلاد شهر ${monthName}`;
+
+    const now = new Date();
+    const todayDay = now.getDate();
+    const todayMonth = now.getMonth() + 1;
+    const currentYear = now.getFullYear();
+
+    const pool = getMembersForBirthdayScope(scopeVal);
+    const rows = [];
+
+    pool.forEach(({ member, tag }) => {
+        const dob = extractBirthMonthDayYear(member);
+        if (!dob || dob.month !== monthNum) return;
+
+        if (searchQ) {
+            const idx = getSearchIndex(member);
+            if (!idx.name.includes(searchQ) && !idx.head.includes(searchQ) && !idx.phone.includes(searchQ)) return;
+        }
+
+        const phone = member["تليفون العمل/المحمول"] || member["هاتف الاسرة"] || "-";
+        const gender = normalizeGender(member["ذكر/انثي"]);
+        const turningAge = currentYear - dob.year;
+        const isToday = (dob.month === todayMonth && dob.day === todayDay);
+        const diffDays = (dob.month === todayMonth) ? (dob.day - todayDay) : null;
+        const isSoon = (diffDays !== null && diffDays > 0 && diffDays <= 7);
+
+        rows.push({
+            id: member["ID"] || "",
+            name: member["الاسم ثلاثي"] || "-",
+            familyHead: member["اسم رب الاسرة"] || "-",
+            phone,
+            gender,
+            tag,
+            day: dob.day,
+            month: dob.month,
+            year: dob.year,
+            dobStr: dob.dobStr,
+            turningAge: (turningAge > 0 && turningAge < 120) ? turningAge : null,
+            isToday,
+            isSoon,
+            isPast: (diffDays !== null && diffDays < 0)
+        });
+    });
+
+    rows.sort((a, b) => a.day - b.day || a.name.localeCompare(b.name, 'ar'));
+    currentBirthdaysRows = rows;
+
+    const recCount = document.getElementById('recordCount');
+    if (recCount) recCount.innerText = `${rows.length} عيد ميلاد`;
+
+    const todayCount = rows.filter(r => r.isToday).length;
+    const soonCount = rows.filter(r => r.isSoon).length;
+    const pastCount = rows.filter(r => r.isPast).length;
+
+    if (kpiEl) {
+        kpiEl.innerHTML = `
+            <div class="bg-white/95 p-4 rounded-2xl border border-pink-200 shadow-sm text-center"><span class="block text-xs font-bold text-slate-500 mb-1">إجمالي شهر ${monthName}</span><span class="text-2xl font-black text-pink-600">${rows.length}</span></div>
+            <div class="bg-white/95 p-4 rounded-2xl border border-emerald-200 shadow-sm text-center"><span class="block text-xs font-bold text-slate-500 mb-1">أعياد ميلاد اليوم 🎉</span><span class="text-2xl font-black text-emerald-600">${todayCount}</span></div>
+            <div class="bg-white/95 p-4 rounded-2xl border border-amber-200 shadow-sm text-center"><span class="block text-xs font-bold text-slate-500 mb-1">خلال الـ 7 أيام القادمة</span><span class="text-2xl font-black text-amber-600">${soonCount}</span></div>
+            <div class="bg-white/95 p-4 rounded-2xl border border-slate-200 shadow-sm text-center"><span class="block text-xs font-bold text-slate-500 mb-1">مضت في الشهر</span><span class="text-2xl font-black text-slate-600">${pastCount}</span></div>
+        `;
+    }
+
+    if (rows.length === 0) {
+        container.innerHTML = `<div class="md:col-span-2 lg:col-span-3 text-center py-14 bg-white/95 rounded-2xl border border-dashed border-pink-300 text-slate-400 font-bold text-xs">لا توجد أعياد ميلاد مسجلة في شهر ${monthName} ضمن النطاق المحدد.</div>`;
+        return;
+    }
+
+    container.innerHTML = rows.map(r => {
+        const cardBorder = r.isToday
+            ? "border-2 border-emerald-500 bg-emerald-50/40 shadow-md"
+            : r.isSoon
+                ? "border-amber-300 bg-amber-50/30"
+                : "border-slate-200 bg-white/95";
+        const statusPill = r.isToday
+            ? `<span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-600 text-white">🎉 اليوم!</span>`
+            : r.isSoon
+                ? `<span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">⏳ قريباً</span>`
+                : "";
+        const greetMsg = r.gender === "انثي"
+            ? `كل سنة وأنتِ طيبة يا ${r.name} 🎂✝️، بنصليلك سنة جديدة مليانة بركة وفرح وسلام — كنيسة السيدة العذراء مريم والشهيدة بربارة`
+            : `كل سنة وأنت طيب يا ${r.name} 🎂✝️، بنصليلك سنة جديدة مليانة بركة وفرح وسلام — كنيسة السيدة العذراء مريم والشهيدة بربارة`;
+        const waNum = formatWhatsAppNumber(r.phone);
+        const cleanPhone = normalizeEgyptianPhone(r.phone);
+        const greetBtn = waNum
+            ? `<a href="https://wa.me/${waNum}?text=${encodeURIComponent(greetMsg)}" target="_blank" class="inline-flex items-center gap-1 px-3 py-1.5 bg-pink-600 hover:bg-pink-700 text-white rounded-xl text-[11px] font-black shadow-xs transition"><span>🎉 تهنئة واتساب</span></a>`
+            : "";
+        const callBtn = cleanPhone
+            ? `<a href="tel:${cleanPhone}" class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-[11px] font-bold shadow-xs transition"><span>📞 اتصال</span></a>`
+            : "";
+
+        return `
+            <div class="${cardBorder} rounded-2xl p-4 border flex flex-col justify-between gap-3 transition">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-start gap-2.5 min-w-0">
+                        <div class="w-12 h-12 rounded-2xl ${r.isToday ? 'bg-emerald-600 text-white' : 'bg-pink-100 text-pink-800'} flex flex-col items-center justify-center shrink-0">
+                            <span class="text-base font-black leading-none">${r.day}</span>
+                            <span class="text-[9px] font-bold mt-0.5">${monthName}</span>
+                        </div>
+                        <div class="min-w-0">
+                            <h4 class="text-sm font-black text-slate-800 truncate">${r.name}</h4>
+                            <p class="text-[11px] text-slate-500 font-semibold mt-0.5 truncate">${r.tag}</p>
+                            <p class="text-[11px] text-slate-600 font-bold mt-0.5">🎂 ${r.dobStr}${r.turningAge ? ` <span class="text-pink-700">(${r.turningAge} سنة)</span>` : ''}</p>
+                        </div>
+                    </div>
+                    <div class="shrink-0">${statusPill}</div>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-200/70 flex-wrap">
+                    <span class="text-[11px] font-mono font-bold text-slate-600" dir="ltr">📱 ${r.phone}</span>
+                    <div class="flex items-center gap-1.5">${callBtn}${greetBtn}</div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function exportBirthdaysPdf() {
+    if (!currentBirthdaysRows || currentBirthdaysRows.length === 0) {
+        alert("لا توجد أعياد ميلاد في هذا الشهر لتصديرها!");
+        return;
+    }
+    const monthNum = parseInt(document.getElementById('bdayMonthSelect')?.value || "1", 10);
+    const monthName = ARABIC_MONTH_NAMES[monthNum] || "";
+    const scopeEl = document.getElementById('bdayScopeSelect');
+    const scopeLabel = scopeEl ? scopeEl.options[scopeEl.selectedIndex]?.text : "";
+
+    const rowsHtml = currentBirthdaysRows.map((r, idx) => `
+        <tr>
+            <td style="text-align:center;font-weight:800;">${idx + 1}</td>
+            <td style="text-align:center;font-weight:900;color:#be185d;">${r.day} ${monthName}</td>
+            <td style="font-weight:800;">${r.name}</td>
+            <td>${r.tag}</td>
+            <td style="text-align:center;font-family:monospace;" dir="ltr">${r.dobStr}</td>
+            <td style="text-align:center;font-weight:800;">${r.turningAge ? r.turningAge + ' سنة' : '-'}</td>
+            <td style="text-align:center;font-family:monospace;" dir="ltr">${r.phone || '-'}</td>
+        </tr>
+    `).join('');
+
+    const tableHtml = `
+        <table class="pdf-table">
+            <thead>
+                <tr>
+                    <th style="width:6%;text-align:center;">م</th>
+                    <th style="width:13%;text-align:center;">اليوم</th>
+                    <th style="width:27%;">الاسم ثلاثي</th>
+                    <th style="width:18%;">الصف / النطاق</th>
+                    <th style="width:13%;text-align:center;">تاريخ الميلاد</th>
+                    <th style="width:9%;text-align:center;">العمر</th>
+                    <th style="width:14%;text-align:center;">المحمول</th>
+                </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+        </table>
+    `;
+    openOfficialPdfPreview(`كشف أعياد ميلاد شهر ${monthName}`, `${scopeLabel} — الإجمالي: ${currentBirthdaysRows.length}`, tableHtml);
+}
+
+function shareBirthdaysListWhatsApp() {
+    if (!currentBirthdaysRows || currentBirthdaysRows.length === 0) {
+        alert("لا توجد أعياد ميلاد للمشاركة!");
+        return;
+    }
+    const monthNum = parseInt(document.getElementById('bdayMonthSelect')?.value || "1", 10);
+    const monthName = ARABIC_MONTH_NAMES[monthNum] || "";
+    const scopeEl = document.getElementById('bdayScopeSelect');
+    const scopeLabel = scopeEl ? scopeEl.options[scopeEl.selectedIndex]?.text : "";
+
+    let text = `*🎂 أعياد ميلاد شهر ${monthName}*\n${scopeLabel}\n\n`;
+    currentBirthdaysRows.forEach((r, idx) => {
+        text += `${idx + 1}. *${r.name}* — ${r.day} ${monthName}${r.turningAge ? ` (${r.turningAge} سنة)` : ''}\n`;
+        if (r.phone && r.phone !== "-") text += `📞 ${r.phone}\n`;
+        text += `──────────\n`;
+    });
+    shareToWhatsApp(text);
+}
+
+function exportBirthdaysExcel() {
+    if (!currentBirthdaysRows || currentBirthdaysRows.length === 0) {
+        alert("لا توجد أعياد ميلاد للتصدير!");
+        return;
+    }
+    const monthNum = parseInt(document.getElementById('bdayMonthSelect')?.value || "1", 10);
+    const monthName = ARABIC_MONTH_NAMES[monthNum] || String(monthNum);
+    const headers = ["م", "اليوم", "الاسم ثلاثي", "النطاق / الصف", "تاريخ الميلاد", "العمر", "المحمول"];
+    const csvRows = [headers.join(",")];
+    currentBirthdaysRows.forEach((r, idx) => {
+        csvRows.push([idx + 1, `${r.day} ${monthName}`, r.name, r.tag, r.dobStr, r.turningAge || "-", r.phone || "-"].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+    });
+    const blob = new Blob(["\uFEFF" + csvRows.join("\n")], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `اعياد_ميلاد_${monthName}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
 }
 
 /* ==================== نهاية الملف ==================== */
