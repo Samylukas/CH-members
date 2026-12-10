@@ -1,4 +1,4 @@
-name: Build Android APK (ChurchApp)
+name: Build Android APK (ChurchApp v51)
 
 on:
   push:
@@ -24,10 +24,13 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare Web Assets (www)
+      - name: Prepare Web Assets (www) & Bundle Tailwind Offline
         run: |
           mkdir -p www
           cp index.html app.js style.css logo.png manifest.json sw.js www/
+          printf "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n" > _tw_input.css
+          npx -y tailwindcss@3 -i _tw_input.css -o www/tailwind.css --content "./index.html,./app.js" --minify
+          sed -i 's|<script src="https://cdn.tailwindcss.com"></script>|<link rel="stylesheet" href="tailwind.css">|g' www/index.html
 
       - name: Initialize Capacitor Project
         run: |
@@ -61,5 +64,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ChurchApp-APK
+          name: ChurchApp-APK-v51
           path: android/app/build/outputs/apk/debug/app-debug.apk
