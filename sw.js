@@ -1,9 +1,10 @@
-// Service Worker - منظومة الخدمة والرعاية الكنسية (v50 Birthdays Hub Across Dashboard, Sunday School & Meetings)
-const CACHE_NAME = 'church-system-cache-v50';
+// Service Worker - منظومة الخدمة والرعاية الكنسية (v51 Offline Layout & Local Tailwind Support)
+const CACHE_NAME = 'church-system-cache-v51';
 const APP_SHELL = [
     './',
     './index.html',
-    './app.js?v=50',
+    './app.js?v=51',
+    './tailwind.css',
     './style.css',
     './logo.png',
     './manifest.json'
