@@ -7223,6 +7223,32 @@ async function lookupPreviousServiceRequest() {
             if (document.getElementById('csPrefDate') && req.PrefDate) document.getElementById('csPrefDate').value = toIsoDateInputVal(req.PrefDate);
             if (document.getElementById('csPrefTime') && req.PrefTime) document.getElementById('csPrefTime').value = req.PrefTime;
             if (document.getElementById('csNotes')) document.getElementById('csNotes').value = req.Notes || "";
+
+            // في وضع التعديل: السماح بالاحتفاظ بميعاد الاعتراف أو يوم القداس الحالي بدون إجبار المستخدم على تغييره
+            if (req.ServiceType === 'confession') {
+                ['csConfPriest', 'csConfDate', 'csConfSlotId'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.removeAttribute('required');
+                });
+                const dyn = document.getElementById('csDynamicFieldsContainer');
+                if (dyn) {
+                    const infoBox = document.createElement('div');
+                    infoBox.className = "bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs font-bold text-blue-950";
+                    infoBox.innerHTML = `ℹ️ ميعادك المحجوز حالياً: <strong>${req.ConfPriest || req.AssignedPriest || '-'}</strong> — <span class="font-mono">${req.ConfDate || ''}</span> (${req.ConfTime || ''}).<br><span class="text-[11px] text-slate-600">اترك حقول الميعاد بالأسفل فارغة للاحتفاظ بميعادك الحالي، أو اختر ميعاداً جديداً لتبديله.</span>`;
+                    dyn.prepend(infoBox);
+                }
+            } else if (req.ServiceType === 'communion') {
+                const litSel = document.getElementById('csLiturgyDayId');
+                if (litSel) litSel.removeAttribute('required');
+                const dyn = document.getElementById('csDynamicFieldsContainer');
+                if (dyn && req.LiturgyLabel) {
+                    const infoBox = document.createElement('div');
+                    infoBox.className = "bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs font-bold text-blue-950";
+                    infoBox.innerHTML = `ℹ️ يوم القداس المسجل حالياً: <strong>${req.LiturgyLabel}</strong>.<br><span class="text-[11px] text-slate-600">اترك خانة القداس فارغة للاحتفاظ باليوم الحالي، أو اختر يوماً آخر لتبديله.</span>`;
+                    dyn.prepend(infoBox);
+                }
+            }
+
             document.getElementById('csRequestForm')?.scrollIntoView({ behavior: 'smooth' });
         } else {
             if (msgEl) {
@@ -7480,7 +7506,7 @@ function renderAdminServiceRequests() {
                                 </td>
                                 <td class="p-3 text-center whitespace-nowrap">
                                     <select onchange="updateAdminServiceRequestStatus('${r.RequestID}', this.value)" class="w-auto p-1.5 rounded-lg text-[11px] font-black border ${stCls} outline-none cursor-pointer">
-                                        ${['جديد', 'قيد التنفيذ', 'تم التنفيذ', 'مغلق'].map(st => `<option value="${st}" ${r.Status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                                        ${['جديد', 'قيد التنفيذ', 'تم التنفيذ', 'مغلق', 'ملغي'].map(st => `<option value="${st}" ${r.Status === st ? 'selected' : ''}>${st}</option>`).join('')}
                                     </select>
                                 </td>
                                 <td class="p-3 text-center whitespace-nowrap">
@@ -7639,6 +7665,13 @@ async function loadPriestConfessionSlots() {
     } catch (e) {}
 }
 
+let showPastPriestSlots = false;
+
+function togglePastPriestSlots() {
+    showPastPriestSlots = !showPastPriestSlots;
+    renderPriestConfessionSlots();
+}
+
 function renderPriestConfessionSlots() {
     const cont = document.getElementById('priestSlotsListContainer');
     if (!cont) return;
@@ -7646,19 +7679,48 @@ function renderPriestConfessionSlots() {
         cont.innerHTML = `<div class="text-center py-12 bg-white rounded-2xl border border-dashed border-slate-300 text-slate-400 font-bold text-xs">لم تقم بفتح مواعيد اعتراف بعد. استخدم النموذج بالأعلى لفتح يوم جديد.</div>`;
         return;
     }
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const todayTs = todayStart.getTime();
+
     const byDate = {};
     priestOwnSlotsCache.forEach(s => {
         if (!byDate[s.Date]) byDate[s.Date] = [];
         byDate[s.Date].push(s);
     });
-    const sortedDates = Object.keys(byDate).sort((a, b) => parseDateForSort(b) - parseDateForSort(a));
-    cont.innerHTML = sortedDates.map(d => {
+
+    const allDates = Object.keys(byDate).sort((a, b) => parseDateForSort(b) - parseDateForSort(a));
+    const upcomingDates = allDates.filter(d => parseDateForSort(d).getTime() >= todayTs);
+    const pastDates = allDates.filter(d => parseDateForSort(d).getTime() < todayTs);
+    const visibleDates = showPastPriestSlots ? allDates : upcomingDates;
+
+    let topBar = "";
+    if (pastDates.length > 0) {
+        topBar = `
+            <div class="flex justify-end">
+                <button type="button" onclick="togglePastPriestSlots()" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-black transition cursor-pointer">
+                    ${showPastPriestSlots ? `▲ إخفاء الأيام السابقة (${pastDates.length})` : `🕒 عرض الأيام السابقة (${pastDates.length})`}
+                </button>
+            </div>
+        `;
+    }
+
+    if (visibleDates.length === 0) {
+        cont.innerHTML = topBar + `<div class="text-center py-12 bg-white rounded-2xl border border-dashed border-slate-300 text-slate-400 font-bold text-xs">لا توجد مواعيد اعتراف قادمة حالياً. استخدم النموذج بالأعلى لفتح يوم جديد.</div>`;
+        return;
+    }
+
+    cont.innerHTML = topBar + visibleDates.map(d => {
         const slots = byDate[d];
+        const isPast = parseDateForSort(d).getTime() < todayTs;
         return `
-            <div class="bg-white rounded-2xl p-4 border border-purple-200 shadow-sm space-y-3">
+            <div class="bg-white rounded-2xl p-4 border ${isPast ? 'border-slate-200 opacity-80' : 'border-purple-200'} shadow-sm space-y-3">
                 <div class="flex justify-between items-center flex-wrap gap-2 pb-2 border-b border-slate-100">
-                    <h4 class="text-sm font-black text-purple-950">📅 يوم: <span class="font-mono">${d}</span> (${slots.length} ميعاد)</h4>
-                    <button type="button" onclick="closePriestEntireDay('${d}')" class="px-3 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-black cursor-pointer">🔒 إغلاق المتاح في هذا اليوم</button>
+                    <h4 class="text-sm font-black text-purple-950">📅 يوم: <span class="font-mono">${d}</span> (${slots.length} ميعاد) ${isPast ? '<span class="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full mr-1">منتهي</span>' : ''}</h4>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <button type="button" onclick="closePriestEntireDay('${d}')" class="px-3 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-black cursor-pointer">🔒 إغلاق المتاح</button>
+                        <button type="button" onclick="deletePriestEntireDay('${d}')" class="px-3 py-1 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[11px] font-black transition cursor-pointer">🗑️ حذف اليوم</button>
+                    </div>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
                     ${slots.map(s => {
@@ -7714,7 +7776,7 @@ async function generatePriestConfessionSlots() {
             data: { op: 'add_batch', priestName: currentUser.ServantName, date, times }
         });
         if (res.status === "success") {
-            alert(`✓ تم فتح (${times.length}) ميعاد ليوم ${date}`);
+            alert("✓ " + (res.message || `تم فتح (${times.length}) ميعاد ليوم ${date}`));
             await loadPriestConfessionSlots();
         } else alert(res.message || "خطأ");
     } catch (e) { alert("تعذر الاتصال بالسيرفر"); }
@@ -7734,4 +7796,17 @@ async function closePriestEntireDay(dateStr) {
         const res = await apiPost({ action: 'manage_confession_slots', data: { op: 'close_day', priestName: currentUser.ServantName, date: dateStr } });
         if (res.status === "success") await loadPriestConfessionSlots();
     } catch (e) {}
+}
+
+async function deletePriestEntireDay(dateStr) {
+    if (!confirm(`⚠️ تحذير: هل أنت متأكد من حذف جميع مواعيد يوم (${dateStr}) نهائياً من السجل؟`)) return;
+    try {
+        const res = await apiPost({ action: 'manage_confession_slots', data: { op: 'delete_day', priestName: currentUser.ServantName, date: dateStr } });
+        if (res.status === "success") {
+            if (res.message) alert("✓ " + res.message);
+            await loadPriestConfessionSlots();
+        } else {
+            alert(res.message || "تعذر حذف اليوم");
+        }
+    } catch (e) { alert("تعذر الاتصال بالسيرفر"); }
 }
