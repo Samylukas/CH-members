@@ -7644,11 +7644,45 @@ function renderAdminLiturgySchedule() {
                 <p class="text-sm font-black text-slate-800 mt-1">${d.Label}</p>
                 <p class="text-[11px] text-slate-500 font-bold mt-0.5">المحجوز: ${d.BookedCount || 0} / ${d.MaxRequests || 15}</p>
             </div>
-            <button type="button" onclick="toggleLiturgyDayStatus('${d.ID}', '${d.Status === 'مفتوح' ? 'مغلق' : 'مفتوح'}')" class="w-full py-1.5 rounded-xl text-xs font-black cursor-pointer ${d.Status === 'مفتوح' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
-                ${d.Status === 'مفتوح' ? '🔒 إغلاق اليوم' : '🔓 فتح اليوم'}
-            </button>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="toggleLiturgyDayStatus('${d.ID}', '${d.Status === 'مفتوح' ? 'مغلق' : 'مفتوح'}')" class="flex-1 py-1.5 rounded-xl text-xs font-black cursor-pointer ${d.Status === 'مفتوح' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+                    ${d.Status === 'مفتوح' ? '🔒 إغلاق اليوم' : '🔓 فتح اليوم'}
+                </button>
+                <button type="button" onclick="deleteLiturgyDay('${d.ID}')" class="px-3 py-1.5 rounded-xl text-xs font-black bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 transition cursor-pointer">
+                    🗑️ حذف
+                </button>
+            </div>
         </div>
     `).join('');
+}
+
+async function deleteLiturgyDay(id) {
+    const dayObj = (adminLiturgyScheduleCache || []).find(x => String(x.ID) === String(id));
+    const dayTitle = dayObj ? `${dayObj.Date} — ${dayObj.Label}` : id;
+    const bookedReqs = (adminServiceRequestsCache || []).filter(r =>
+        r.ServiceType === 'communion' &&
+        String(r.LiturgyDayID) === String(id) &&
+        String(r.Status || '').trim() !== 'ملغي'
+    );
+
+    let confirmMsg = `هل أنت متأكد من حذف يوم القداس (${dayTitle}) نهائياً؟`;
+    if (bookedReqs.length > 0) {
+        const namesList = bookedReqs.map(r => `• ${r.TargetName || r.RequesterName || 'بدون اسم'} (${r.RequesterPhone || '-'})`).join('\n');
+        confirmMsg = `⚠️ تنبيه: الأشخاص التالية أسماؤهم تم حجزهم للتناول في يوم (${dayTitle}):\n\n${namesList}\n\nهل تريد المتابعة وحذف هذا اليوم نهائياً؟`;
+    } else if (dayObj && Number(dayObj.BookedCount || 0) > 0) {
+        confirmMsg = `⚠️ تنبيه: يوجد (${dayObj.BookedCount}) حجز مسجل للتناول في يوم (${dayTitle}).\n\nهل تريد المتابعة وحذف هذا اليوم نهائياً؟`;
+    }
+
+    if (!confirm(confirmMsg)) return;
+    try {
+        const res = await apiPost({ action: 'manage_liturgy_schedule', data: { op: 'delete', id } });
+        if (res.status === "success") {
+            alert("✓ تم حذف يوم القداس بنجاح.");
+            await initAdminServiceRequestsView();
+        } else {
+            alert(res.message || "تعذر حذف يوم القداس");
+        }
+    } catch (e) { alert("تعذر الاتصال بالسيرفر"); }
 }
 
 async function addLiturgyScheduleDay() {
