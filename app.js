@@ -7433,10 +7433,10 @@ async function initAdminServiceRequestsView() {
 
     const btnInbox = document.getElementById('btnSrvReqInbox');
     const btnMem = document.getElementById('btnSrvReqMembership');
-    if (btnInbox) btnInbox.classList.toggle('hidden', !isPriest);
+    if (btnInbox) btnInbox.classList.toggle('hidden', !(isPriest || isAdmin));
     if (btnMem) btnMem.classList.toggle('hidden', !isAdmin);
 
-    adminServiceRequestsCache = isPriest && Array.isArray(rawData) ? rawData : [];
+    adminServiceRequestsCache = Array.isArray(rawData) ? rawData : [];
     try {
         const promises = [apiFetch(`${API_URL}?sheet=Liturgy_Schedule`).catch(() => ({ status: "err" }))];
         if (isAdmin) promises.push(apiFetch(`${API_URL}?sheet=Membership_Requests`).catch(() => ({ status: "err" })));
@@ -7445,9 +7445,8 @@ async function initAdminServiceRequestsView() {
         if (isAdmin && results[1] && results[1].status === "success") adminMembershipRequestsCache = results[1].data || [];
     } catch (e) {}
 
-    let defaultView = isPriest ? 'inbox' : 'membership';
+    let defaultView = 'inbox';
     if (currentServiceRequestsSubView === 'liturgy') defaultView = 'liturgy';
-    else if (currentServiceRequestsSubView === 'inbox' && isPriest) defaultView = 'inbox';
     else if (currentServiceRequestsSubView === 'membership' && isAdmin) defaultView = 'membership';
     switchServiceRequestsView(defaultView);
 }
@@ -7521,7 +7520,10 @@ function renderAdminServiceRequests() {
                                     </select>
                                 </td>
                                 <td class="p-3 text-center whitespace-nowrap">
-                                    <div class="flex items-center justify-center gap-1">${renderContactButtons(r.RequesterPhone)}</div>
+                                    <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                                        ${renderContactButtons(r.RequesterPhone)}
+                                        ${(currentUser && currentUser.Role === 'Admin') ? `<button type="button" onclick="deleteAdminServiceRequest('${r.RequestID}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[11px] font-black transition cursor-pointer" title="حذف الطلب نهائياً">🗑️ حذف</button>` : ''}
+                                    </div>
                                 </td>
                             </tr>
                         `;
@@ -7530,6 +7532,32 @@ function renderAdminServiceRequests() {
             </table>
         </div>
     `;
+}
+
+async function deleteAdminServiceRequest(requestId) {
+    if (!confirm(`⚠️ هل أنت متأكد من حذف الطلب رقم (${requestId}) نهائياً من قاعدة البيانات؟`)) return;
+    try {
+        const res = await apiPost({ action: 'delete_service_request', data: { requestId } });
+        if (res.status === "success") {
+            alert("✓ " + (res.message || "تم حذف الطلب بنجاح."));
+            await loadData(true);
+        } else {
+            alert(res.message || "تعذر حذف الطلب");
+        }
+    } catch (e) { alert("تعذر الاتصال بالسيرفر"); }
+}
+
+async function deleteAdminMembershipRequest(requestId) {
+    if (!confirm(`⚠️ هل أنت متأكد من حذف طلب العضوية رقم (${requestId}) نهائياً؟`)) return;
+    try {
+        const res = await apiPost({ action: 'delete_membership_request', data: { requestId } });
+        if (res.status === "success") {
+            alert("✓ " + (res.message || "تم حذف طلب العضوية بنجاح."));
+            await loadData(true);
+        } else {
+            alert(res.message || "تعذر حذف طلب العضوية");
+        }
+    } catch (e) { alert("تعذر الاتصال بالسيرفر"); }
 }
 
 async function updateAdminServiceRequestStatus(requestId, newStatus) {
@@ -7576,6 +7604,7 @@ function renderAdminMembershipRequests() {
                         <button type="button" onclick="handleMembershipDecision('${r.RequestID}', 'approve')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer">✓ اعتماد وإدراج في الأعضاء</button>
                         <button type="button" onclick="handleMembershipDecision('${r.RequestID}', 'reject')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-black cursor-pointer">✕ رفض</button>
                     </div>` : ''}
+                    ${(currentUser && currentUser.Role === 'Admin') ? `<button type="button" onclick="deleteAdminMembershipRequest('${r.RequestID}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-xs font-black transition cursor-pointer">🗑️ حذف الطلب</button>` : ''}
                 </div>
             </div>
         `;
