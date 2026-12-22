@@ -295,8 +295,8 @@
                         </label>
                         <label onclick="selectChurchService('communion')" id="csCard_communion" class="cs-srv-card cursor-pointer bg-white rounded-2xl p-3.5 border border-amber-200/80 hover:border-[#5c1623] transition flex items-center justify-between gap-3">
                             <div class="flex items-center gap-3">
-                                <span class="w-10 h-10 rounded-full bg-amber-100/80 text-amber-800 flex items-center justify-center text-lg shrink-0">🍷</span>
-                                <div><p class="text-xs sm:text-sm font-black text-slate-800">طلب مناولة</p><p class="text-[10px] text-slate-500 font-bold">تنسيق طلب المناولة حسب القداسات</p></div>
+                                <span class="w-10 h-10 rounded-full bg-amber-100/80 text-amber-800 flex items-center justify-center shrink-0"><svg class="w-6 h-6 inline-block text-amber-800" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="14" fill="#FEF3C7" stroke="#B45309" stroke-width="2"/><circle cx="16" cy="16" r="9.5" fill="#FDE68A" stroke="#92400E" stroke-width="1.5"/><path d="M16 9.5V22.5M9.5 16H22.5" stroke="#78350F" stroke-width="2" stroke-linecap="round"/><circle cx="12.8" cy="12.8" r="1" fill="#78350F"/><circle cx="19.2" cy="12.8" r="1" fill="#78350F"/><circle cx="12.8" cy="19.2" r="1" fill="#78350F"/><circle cx="19.2" cy="19.2" r="1" fill="#78350F"/></svg></span>
+                                <div><p class="text-xs sm:text-sm font-black text-slate-800">مناولة في البيت</p><p class="text-[10px] text-slate-500 font-bold">طلب مناولة بالمنزل (للمرضى وكبار السن)</p></div>
                             </div>
                             <input type="radio" name="csServiceType" value="communion" class="w-4 h-4 accent-[#5c1623]">
                         </label>
@@ -662,7 +662,7 @@ function togglePasswordVisibilityInline() {
             <div id="serviceRequestsViewSwitcher" class="flex items-center gap-1.5 bg-slate-200/80 p-1 rounded-xl hidden flex-wrap">
                 <button id="btnSrvReqInbox" onclick="switchServiceRequestsView('inbox')" class="px-3.5 py-2 rounded-lg text-xs font-black transition bg-white text-rose-800 shadow-sm">📋 الطلبات الواردة</button>
                 <button id="btnSrvReqMembership" onclick="switchServiceRequestsView('membership')" class="px-3.5 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900">🪪 طلبات العضوية</button>
-                <button id="btnSrvReqLiturgy" onclick="switchServiceRequestsView('liturgy')" class="px-3.5 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900">⛪ أيام القداسات والمناولة</button>
+                <button id="btnSrvReqLiturgy" onclick="switchServiceRequestsView('liturgy')" class="px-3.5 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900">⛪ أيام القداسات (للمناولة بالبيت)</button>
             </div>
 
             <div id="confessionsViewSwitcher" class="flex items-center gap-2 bg-slate-200/80 p-1 rounded-xl hidden">
@@ -707,8 +707,8 @@ function togglePasswordVisibilityInline() {
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">تاريخ درس اليوم (DD/MM/YYYY)</label>
-                        <input type="text" id="ssSessionDate" class="w-full p-2.5 bg-blue-50/50 border border-blue-300 rounded-xl text-xs font-black text-blue-900 outline-none text-center">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">تاريخ درس اليوم</label>
+                        <input type="date" id="ssSessionDate" dir="ltr" class="w-full p-2.5 bg-blue-50/50 border border-blue-300 rounded-xl text-xs font-black text-blue-900 outline-none text-center font-mono">
                     </div>
                 </div>
                 <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap justify-between items-center gap-3">
@@ -813,12 +813,12 @@ function togglePasswordVisibilityInline() {
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">من تاريخ (DD/MM/YYYY)</label>
-                        <input type="text" id="ssReportFromDate" dir="ltr" placeholder="01/11/2026" onblur="this.value = formatDisplayDate(this.value)" class="w-full p-2.5 bg-indigo-50/40 border border-indigo-300 rounded-xl text-xs font-black text-indigo-950 outline-none text-center font-mono">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">من تاريخ</label>
+                        <input type="date" id="ssReportFromDate" dir="ltr" onchange="generateSSPeriodReport()" class="w-full p-2.5 bg-indigo-50/40 border border-indigo-300 rounded-xl text-xs font-black text-indigo-950 outline-none text-center font-mono">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">إلى تاريخ (DD/MM/YYYY)</label>
-                        <input type="text" id="ssReportToDate" dir="ltr" placeholder="17/11/2026" onblur="this.value = formatDisplayDate(this.value)" class="w-full p-2.5 bg-indigo-50/40 border border-indigo-300 rounded-xl text-xs font-black text-indigo-950 outline-none text-center font-mono">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">إلى تاريخ</label>
+                        <input type="date" id="ssReportToDate" dir="ltr" onchange="generateSSPeriodReport()" class="w-full p-2.5 bg-indigo-50/40 border border-indigo-300 rounded-xl text-xs font-black text-indigo-950 outline-none text-center font-mono">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">ترتيب النتائج</label>
@@ -878,8 +878,8 @@ function togglePasswordVisibilityInline() {
                         <input type="hidden" id="servantsMeetingName" value="اجتماع الخدام الأسبوعي">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">تاريخ الاجتماع (DD/MM/YYYY)</label>
-                        <input type="text" id="servantsMeetingDate" dir="ltr" onblur="this.value = formatDisplayDate(this.value)" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-black text-slate-800 outline-none text-center font-mono">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">تاريخ الاجتماع</label>
+                        <input type="date" id="servantsMeetingDate" dir="ltr" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-black text-slate-800 outline-none text-center font-mono">
                     </div>
                     <div id="btnAddServantQuickWrapper">
                         <button type="button" onclick="openAddServantQuickModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white p-2.5 rounded-xl font-bold text-xs shadow-md transition">+ إضافة خادم جديد</button>
@@ -1176,7 +1176,7 @@ function togglePasswordVisibilityInline() {
                             <option value="">كل الخدمات</option>
                             <option value="visit">🏠 زيارة افتقاد</option>
                             <option value="sick">🩺 زيارة مريض</option>
-                            <option value="communion">🍷 طلب مناولة</option>
+                            <option value="communion">✝️ مناولة في البيت</option>
                             <option value="prayer">🙏 طلبة صلاة</option>
                             <option value="repose">🕯️ تراحيم</option>
                             <option value="confession">✝️ حجز اعتراف</option>
@@ -1197,7 +1197,7 @@ function togglePasswordVisibilityInline() {
                         <input type="text" id="adminSrvSearchInput" oninput="renderAdminServiceRequests()" placeholder="🔍 بحث سريع..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
                     </div>
                 </div>
-                <div id="adminSrvRequestsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                <div id="adminSrvRequestsList" class="bg-white/95 rounded-2xl border border-slate-200 shadow-sm overflow-hidden"></div>
             </div>
 
             <!-- 2. طلبات العضوية -->
@@ -1208,11 +1208,11 @@ function togglePasswordVisibilityInline() {
             <!-- 3. إدارة أيام القداسات المتاحة لطلب المناولة -->
             <div id="srvReqLiturgyPane" class="hidden space-y-4">
                 <div class="bg-white/95 p-5 rounded-2xl border border-amber-200 shadow-sm space-y-4">
-                    <h3 class="text-sm font-black text-amber-950">⛪ إضافة يوم قداس متاح لطلبات المناولة</h3>
+                    <h3 class="text-sm font-black text-amber-950">⛪ إضافة يوم قداس متاح للمناولة في البيت</h3>
                     <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
                         <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">تاريخ القداس (DD/MM/YYYY) *</label>
-                            <input type="text" id="liturgyDateInp" dir="ltr" placeholder="25/12/2026" onblur="this.value = formatDisplayDate(this.value)" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-center">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">تاريخ القداس *</label>
+                            <input type="date" id="liturgyDateInp" dir="ltr" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-center">
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-slate-600 mb-1">اسم اليوم / الوصف *</label>
@@ -1240,8 +1240,8 @@ function togglePasswordVisibilityInline() {
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">التاريخ (DD/MM/YYYY) *</label>
-                        <input type="text" id="slotDateInp" dir="ltr" placeholder="26/12/2026" onblur="this.value = formatDisplayDate(this.value)" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-center">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">التاريخ *</label>
+                        <input type="date" id="slotDateInp" dir="ltr" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-center">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">من الساعة (24h)</label>
@@ -1583,6 +1583,6 @@ function togglePasswordVisibilityInline() {
     </div>
 </div>
 
-<script src="app.js?v=52"></script>
+<script src="app.js?v=53"></script>
 </body>
 </html>

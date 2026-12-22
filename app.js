@@ -136,6 +136,19 @@ function formatDisplayDate(val) {
     return s;
 }
 
+function toIsoDateInputVal(val) {
+    if (!val) return "";
+    if (val instanceof Date && !isNaN(val.getTime())) {
+        return `${val.getFullYear()}-${String(val.getMonth() + 1).padStart(2, '0')}-${String(val.getDate()).padStart(2, '0')}`;
+    }
+    const s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const dmy = formatDisplayDate(s);
+    const m = dmy.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (m) return `${m[3]}-${m[2]}-${m[1]}`;
+    return "";
+}
+
 function isValidCalendarDate(dateStr) {
     if (!dateStr) return true;
     const m = String(dateStr).trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
@@ -1237,7 +1250,7 @@ function switchSSView(view) {
 
 async function initSundaySchoolLiveView() {
     const dateInput = document.getElementById('ssSessionDate'), now = new Date();
-    if (dateInput) dateInput.value = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+    if (dateInput) dateInput.value = toIsoDateInputVal(now);
     if (namesCacheData.length === 0) { try { const [res, famRes] = await Promise.all([apiFetch(`${API_URL}?sheet=Names`), apiFetch(`${API_URL}?sheet=${encodeURIComponent("Family name")}`).catch(() => ({ status: "err" }))]); if (res.status === "success") namesCacheData = ((famRes.status === "success") ? mergeFamilySheetIntoNames(res.data, famRes.data) : res.data).map(sanitizeRecordFields); } catch(e) {} }
 
     const stageSel = document.getElementById('ssFilterStage');
@@ -1339,7 +1352,7 @@ function markAllSSKids(status) { currentSSLiveKids.forEach(kid => { kid.attendan
 
 async function saveSundaySchoolBatchAttendance() {
     if (currentSSLiveKids.length === 0) { alert("لا يوجد مخدومين في الكشف لحفظهم!"); return; }
-    const sessionDate = (document.getElementById('ssSessionDate')?.value || "").trim();
+    const sessionDate = formatDisplayDate((document.getElementById('ssSessionDate')?.value || "").trim());
     if (!sessionDate) { alert("يرجى كتابة تاريخ الحصة أولاً!"); return; }
 
     // فحص منع تكرار رصد الحضور لنفس اليوم والفصل
@@ -1389,14 +1402,14 @@ function setSSReportQuickRange(preset) {
     const toInp = document.getElementById('ssReportToDate');
     if (!fromInp || !toInp) return;
     const now = new Date();
-    const todayStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+    const todayIso = toIsoDateInputVal(now);
     if (preset === 'month') {
-        fromInp.value = `01/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
-        toInp.value = todayStr;
+        fromInp.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+        toInp.value = todayIso;
     } else if (preset === '3months') {
         const past = new Date(now.getFullYear(), now.getMonth() - 3, now.getDate());
-        fromInp.value = `${String(past.getDate()).padStart(2, '0')}/${String(past.getMonth() + 1).padStart(2, '0')}/${past.getFullYear()}`;
-        toInp.value = todayStr;
+        fromInp.value = toIsoDateInputVal(past);
+        toInp.value = todayIso;
     } else if (preset === 'all') {
         fromInp.value = "";
         toInp.value = "";
@@ -1409,10 +1422,10 @@ async function initSSReportView() {
     const toInp = document.getElementById('ssReportToDate');
     const now = new Date();
     if (fromInp && !fromInp.value) {
-        fromInp.value = `01/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+        fromInp.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
     }
     if (toInp && !toInp.value) {
-        toInp.value = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+        toInp.value = toIsoDateInputVal(now);
     }
 
     if (namesCacheData.length === 0) {
@@ -2123,7 +2136,7 @@ function getServantMeetingRank(s, origIdx) {
 
 async function initServantsMeetingLiveView() {
     const dateInput = document.getElementById('servantsMeetingDate'), now = new Date();
-    if (dateInput && !dateInput.value) dateInput.value = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+    if (dateInput && !dateInput.value) dateInput.value = toIsoDateInputVal(now);
 
     const allowedMeetings = getAllowedMeetingsForUser(currentUser);
     const typeSel = document.getElementById('meetingTypeSelect');
@@ -3316,7 +3329,7 @@ function quickAddVisitation(memberId, memberName, visitType = "منزلي") {
         if (idInp) idInp.value = memberId;
         if (nameInp) nameInp.value = memberName;
         const now = new Date();
-        if (dateInp) dateInp.value = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+        if (dateInp) dateInp.value = toIsoDateInputVal(now);
         if (visitorInp && currentUser) visitorInp.value = currentUser.ServantName;
         if (typeSel && visitType) typeSel.value = visitType;
         if (notesInp) notesInp.focus();
@@ -3713,7 +3726,8 @@ function openModal(action, data={}) {
             inpH = `<input type="tel" dir="ltr" inputmode="tel" name="${f.id}" value="${val}" placeholder="${ph}" onblur="this.value = normalizeEgyptianPhone(this.value)" ${f.required?'required':''} class="${cls} text-left font-mono">`;
         }
         else if (isDateField) {
-            inpH = `<input type="text" dir="ltr" inputmode="numeric" name="${f.id}" value="${val}" placeholder="DD/MM/YYYY" onblur="this.value = formatDisplayDate(this.value)" ${f.required?'required':''} class="${cls} text-left font-mono">`;
+            const isoVal = toIsoDateInputVal(val);
+            inpH = `<input type="date" dir="ltr" name="${f.id}" value="${isoVal}" ${f.required?'required':''} class="${cls} text-left font-mono">`;
         }
         else if (f.id === "الرقم القومي") {
             const isPartialNid = val && !/^([23])\d{13}$/.test(val);
@@ -4367,7 +4381,7 @@ function onNationalIdInput(nidVal) {
         const derivedDob = `${dd}/${mm}/${century}${yy}`;
         const dobInp = document.querySelector('#formFields input[name="تاريخ الميلاد"]');
         if (dobInp && !dobInp.value && isValidCalendarDate(derivedDob)) {
-            dobInp.value = derivedDob;
+            dobInp.value = toIsoDateInputVal(derivedDob);
         }
         const genderDigit = parseInt(nid[12], 10);
         const derivedGender = (genderDigit % 2 === 1) ? "ذكر" : "انثي";
@@ -4944,7 +4958,7 @@ function renderSelectedConfessorPanel() {
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                     <div>
                         <label class="block text-[11px] font-bold text-slate-600 mb-1">تاريخ الاعتراف (DD/MM/YYYY)</label>
-                        <input type="text" id="newConfessionDateInput" dir="ltr" value="${todayStr}" onblur="this.value = formatDisplayDate(this.value)" class="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-black text-center font-mono outline-none focus:ring-2 focus:ring-purple-600">
+                        <input type="date" id="newConfessionDateInput" dir="ltr" value="${toIsoDateInputVal(now)}" class="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-black text-center font-mono outline-none focus:ring-2 focus:ring-purple-600">
                     </div>
                     <div class="sm:col-span-2">
                         <label class="block text-[11px] font-bold text-slate-600 mb-1">ملاحظة خاصة بأب الاعتراف (اختياري — سرية تماماً)</label>
@@ -6787,7 +6801,7 @@ let currentPriestConfSubView = "log";
 const SERVICE_TYPE_LABELS = {
     visit: "زيارة افتقاد",
     sick: "زيارة مريض",
-    communion: "طلب مناولة",
+    communion: "مناولة في البيت",
     prayer: "طلبة صلاة",
     repose: "تراحيم",
     confession: "حجز اعتراف",
@@ -6865,7 +6879,7 @@ function selectChurchService(typeKey) {
             </div>
             <div><label class="block text-xs font-bold text-slate-700 mb-1">العنوان بالتفصيل *</label><textarea id="csAddress" required rows="2" placeholder="المنطقة، الشارع، رقم المبنى، وأقرب علامة مميزة" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></textarea></div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label class="block text-xs font-bold text-slate-700 mb-1">التاريخ المناسب (اختياري)</label><input type="text" id="csPrefDate" dir="ltr" placeholder="DD/MM/YYYY" onblur="this.value = formatDisplayDate(this.value)" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-center"></div>
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">التاريخ المناسب (اختياري)</label><input type="date" id="csPrefDate" dir="ltr" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-center"></div>
                 <div><label class="block text-xs font-bold text-slate-700 mb-1">الساعة المناسبة (اختياري)</label><input type="time" id="csPrefTime" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold"></div>
             </div>
             <div><label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات (اختياري)</label><textarea id="csNotes" rows="2" placeholder="أي تفاصيل إضافية تساعد السكرتارية" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></textarea></div>
@@ -6877,7 +6891,7 @@ function selectChurchService(typeKey) {
             : `<option value="">لا توجد أيام قداسات مفتوحة حالياً (يرجى التواصل مع السكرتارية)</option>`;
         dyn.innerHTML = `
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">يوم القداس المتاح للمناولة *</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1">يوم القداس المتاح للمناولة في البيت *</label>
                 <select id="csLiturgyDayId" required class="w-full p-2.5 bg-amber-50/50 border border-amber-300 rounded-xl text-xs font-black text-amber-950">${dayOpts}</select>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -7275,38 +7289,62 @@ function renderAdminServiceRequests() {
     if (recCount) recCount.innerText = `${filtered.length} طلب`;
 
     if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="md:col-span-2 text-center py-12 bg-white rounded-2xl border border-dashed border-slate-300 text-slate-400 font-bold text-xs">لا توجد طلبات مطابقة</div>`;
+        listEl.innerHTML = `<div class="text-center py-12 text-slate-400 font-bold text-xs">لا توجد طلبات مطابقة</div>`;
         return;
     }
 
-    listEl.innerHTML = filtered.map(r => {
-        const stCls = r.Status === 'تم التنفيذ' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : r.Status === 'قيد التنفيذ' ? 'bg-amber-50 text-amber-800 border-amber-200' : r.Status === 'مغلق' ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-rose-50 text-rose-700 border-rose-200';
-        return `
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
-                <div class="flex justify-between items-start gap-2">
-                    <div>
-                        <span class="font-mono text-[11px] font-black text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">${r.RequestID || '-'}</span>
-                        <span class="text-xs font-black text-slate-800 mr-1">${SERVICE_TYPE_LABELS[r.ServiceType] || r.ServiceType}</span>
-                    </div>
-                    <span class="text-[10px] font-black px-2.5 py-0.5 rounded-full border ${stCls}">${r.Status || 'جديد'}</span>
-                </div>
-                <div class="text-xs text-slate-600 font-semibold space-y-1">
-                    <p>👤 مقدم الطلب: <strong class="text-slate-900">${r.RequesterName || '-'}</strong> (<span class="font-mono" dir="ltr">${r.RequesterPhone || '-'}</span>)</p>
-                    ${r.TargetName ? `<p>🎯 الاسم: <strong>${r.TargetName}</strong> ${r.Area ? '| 📍 ' + r.Area : ''}</p>` : ''}
-                    ${r.Address ? `<p>🏠 العنوان: ${r.Address}</p>` : ''}
-                    ${r.ConfPriest ? `<p>✝️ الاعتراف: <strong>${r.ConfPriest}</strong> — ${r.ConfDate || ''} (${r.ConfTime || ''})</p>` : ''}
-                    ${r.LiturgyLabel ? `<p>🍷 القداس: <strong>${r.LiturgyLabel}</strong></p>` : ''}
-                    ${r.Notes ? `<p class="bg-slate-50 p-2 rounded-lg text-slate-700">📝 ${r.Notes}</p>` : ''}
-                </div>
-                <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
-                    <div class="flex items-center gap-1.5">${renderContactButtons(r.RequesterPhone)}</div>
-                    <select onchange="updateAdminServiceRequestStatus('${r.RequestID}', this.value)" class="w-auto p-1.5 bg-slate-50 border border-slate-300 rounded-lg text-[11px] font-bold">
-                        ${['جديد', 'قيد التنفيذ', 'تم التنفيذ', 'مغلق'].map(st => `<option value="${st}" ${r.Status === st ? 'selected' : ''}>${st}</option>`).join('')}
-                    </select>
-                </div>
-            </div>
-        `;
-    }).join('');
+    listEl.innerHTML = `
+        <div class="overflow-x-auto nice-scrollbar">
+            <table class="w-full text-right text-xs">
+                <thead class="bg-slate-100 text-slate-700 font-black border-b border-slate-200">
+                    <tr>
+                        <th class="p-3 w-10 text-center">م</th>
+                        <th class="p-3 whitespace-nowrap">رقم الطلب والخدمة</th>
+                        <th class="p-3">مقدم الطلب</th>
+                        <th class="p-3">التفاصيل والعنوان والميعاد</th>
+                        <th class="p-3 text-center">الحالة</th>
+                        <th class="p-3 text-center">تواصل</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 font-semibold">
+                    ${filtered.map((r, idx) => {
+                        const stCls = r.Status === 'تم التنفيذ' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : r.Status === 'قيد التنفيذ' ? 'bg-amber-50 text-amber-800 border-amber-200' : r.Status === 'مغلق' ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-rose-50 text-rose-700 border-rose-200';
+                        const detailsParts = [];
+                        if (r.TargetName) detailsParts.push(`<span>🎯 <strong>${r.TargetName}</strong>${r.Area ? ' — 📍 ' + r.Area : ''}</span>`);
+                        if (r.Address) detailsParts.push(`<span>🏠 ${r.Address}</span>`);
+                        if (r.PrefDate || r.PrefTime) detailsParts.push(`<span>🗓️ ${r.PrefDate || ''} ${r.PrefTime || ''}</span>`);
+                        if (r.ConfPriest) detailsParts.push(`<span class="text-purple-800">✝️ <strong>${r.ConfPriest}</strong> (${r.ConfDate || ''} - ${r.ConfTime || ''})</span>`);
+                        if (r.LiturgyLabel) detailsParts.push(`<span class="text-amber-800">⛪ <strong>${r.LiturgyLabel}</strong></span>`);
+                        if (r.Notes) detailsParts.push(`<span class="text-slate-500">📝 ${r.Notes}</span>`);
+                        return `
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="p-3 text-center text-slate-400 font-bold">${idx + 1}</td>
+                                <td class="p-3 whitespace-nowrap">
+                                    <span class="font-mono text-[11px] font-black text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded block w-fit mb-1">${r.RequestID || '-'}</span>
+                                    <span class="font-black text-slate-800">${SERVICE_TYPE_LABELS[r.ServiceType] || r.ServiceType}</span>
+                                </td>
+                                <td class="p-3 whitespace-nowrap">
+                                    <p class="font-black text-slate-900">${r.RequesterName || '-'}</p>
+                                    <p class="font-mono text-[11px] text-slate-500" dir="ltr">${r.RequesterPhone || '-'}</p>
+                                </td>
+                                <td class="p-3">
+                                    <div class="flex flex-col gap-0.5 text-[11px] text-slate-700">${detailsParts.join('') || '-'}</div>
+                                </td>
+                                <td class="p-3 text-center whitespace-nowrap">
+                                    <select onchange="updateAdminServiceRequestStatus('${r.RequestID}', this.value)" class="w-auto p-1.5 rounded-lg text-[11px] font-black border ${stCls} outline-none cursor-pointer">
+                                        ${['جديد', 'قيد التنفيذ', 'تم التنفيذ', 'مغلق'].map(st => `<option value="${st}" ${r.Status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                                    </select>
+                                </td>
+                                <td class="p-3 text-center whitespace-nowrap">
+                                    <div class="flex items-center justify-center gap-1">${renderContactButtons(r.RequesterPhone)}</div>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
 }
 
 async function updateAdminServiceRequestStatus(requestId, newStatus) {
