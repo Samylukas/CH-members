@@ -1,4 +1,4 @@
-name: Build Android APK (ChurchApp v54)
+name: Build Android APK (ChurchApp v55)
 
 on:
   push:
@@ -64,5 +64,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ChurchApp-APK-v54
+          name: ChurchApp-APK-v55
           path: android/app/build/outputs/apk/debug/app-debug.apk
