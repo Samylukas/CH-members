@@ -6855,6 +6855,12 @@ async function loadPublicServicesMeta() {
                 priestSel.innerHTML = `<option value="">اختر أب الاعتراف...</option>` + publicServicesMeta.priests.map(p => `<option value="${p}">${p}</option>`).join('');
                 if (prevP) priestSel.value = prevP;
             }
+            const assignedPriestSel = document.getElementById('csAssignedPriest');
+            if (assignedPriestSel && publicServicesMeta.priests.length > 0) {
+                const prevAP = assignedPriestSel.value;
+                assignedPriestSel.innerHTML = `<option value="">اختر الأب الكاهن...</option>` + publicServicesMeta.priests.map(p => `<option value="${p}">${p}</option>`).join('');
+                if (prevAP) assignedPriestSel.value = prevAP;
+            }
             const areaSel = document.getElementById('csArea');
             if (areaSel && publicServicesMeta.areas.length > 0) {
                 const prevA = areaSel.value;
@@ -6892,9 +6898,17 @@ function selectChurchService(typeKey) {
     form.classList.remove('hidden');
 
     const areaOpts = `<option value="">اختر المنطقة</option>` + (publicServicesMeta.areas || []).map(a => `<option value="${a}">${a}</option>`).join('');
+    const priestOpts = `<option value="">اختر الأب الكاهن...</option>` + (publicServicesMeta.priests || []).map(p => `<option value="${p}">${p}</option>`).join('');
+    const priestSelectBlock = `
+        <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">الأب الكاهن المختص *</label>
+            <select id="csAssignedPriest" required class="w-full p-2.5 bg-blue-50/50 border border-blue-300 rounded-xl text-xs font-black text-blue-950">${priestOpts}</select>
+        </div>
+    `;
 
     if (typeKey === 'visit' || typeKey === 'sick') {
         dyn.innerHTML = `
+            ${priestSelectBlock}
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">المنطقة السكنية *</label>
                 <select id="csArea" required class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">${areaOpts}</select>
@@ -6916,6 +6930,7 @@ function selectChurchService(typeKey) {
             ? `<option value="">اختر يوم القداس المتاح...</option>` + openDays.map(d => `<option value="${d.id}">${d.date} — ${d.label} (متبقي ${Math.max(0, Number(d.max) - Number(d.booked || 0))})</option>`).join('')
             : `<option value="">لا توجد أيام قداسات مفتوحة حالياً (يرجى التواصل مع السكرتارية)</option>`;
         dyn.innerHTML = `
+            ${priestSelectBlock}
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">يوم القداس المتاح للمناولة في البيت *</label>
                 <select id="csLiturgyDayId" required class="w-full p-2.5 bg-amber-50/50 border border-amber-300 rounded-xl text-xs font-black text-amber-950">${dayOpts}</select>
@@ -6931,6 +6946,7 @@ function selectChurchService(typeKey) {
         const lbl = typeKey === 'prayer' ? "الأسماء ونص طلبة الصلاة *" : "أسماء المنتقلين (للترحيم) *";
         const ph = typeKey === 'prayer' ? "اكتب الأسماء ونص الطلبة..." : "اكتب أسماء المنتقلين...";
         dyn.innerHTML = `
+            ${priestSelectBlock}
             <div><label class="block text-xs font-bold text-slate-700 mb-1">${lbl}</label><textarea id="csNotes" required rows="4" placeholder="${ph}" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></textarea></div>
         `;
     } else if (typeKey === 'confession') {
@@ -7027,6 +7043,7 @@ async function submitChurchServiceRequest(e) {
         prefDate: formatDisplayDate(document.getElementById('csPrefDate')?.value || ""),
         prefTime: document.getElementById('csPrefTime')?.value || "",
         liturgyDayId: document.getElementById('csLiturgyDayId')?.value || "",
+        assignedPriest: document.getElementById('csAssignedPriest')?.value || document.getElementById('csConfPriest')?.value || "",
         confPriest: document.getElementById('csConfPriest')?.value || "",
         confDate: document.getElementById('csConfDate')?.value || "",
         confSlotId: document.getElementById('csConfSlotId')?.value || "",
@@ -7198,6 +7215,7 @@ async function lookupPreviousServiceRequest() {
 
             document.getElementById('csRequesterName').value = req.RequesterName || "";
             document.getElementById('csRequesterPhone').value = req.RequesterPhone || "";
+            if (document.getElementById('csAssignedPriest')) document.getElementById('csAssignedPriest').value = req.AssignedPriest || req.ConfPriest || "";
             if (document.getElementById('csArea')) document.getElementById('csArea').value = req.Area || "";
             if (document.getElementById('csTargetName')) document.getElementById('csTargetName').value = req.TargetName || "";
             if (document.getElementById('csTargetPhone')) document.getElementById('csTargetPhone').value = req.TargetPhone || "";
@@ -7373,16 +7391,28 @@ function switchServiceRequestsView(view) {
 }
 
 async function initAdminServiceRequestsView() {
-    adminServiceRequestsCache = Array.isArray(rawData) ? rawData : [];
+    const isPriest = isPriestUser(currentUser);
+    const isAdmin = currentUser && currentUser.Role === "Admin";
+
+    const btnInbox = document.getElementById('btnSrvReqInbox');
+    const btnMem = document.getElementById('btnSrvReqMembership');
+    if (btnInbox) btnInbox.classList.toggle('hidden', !isPriest);
+    if (btnMem) btnMem.classList.toggle('hidden', !isAdmin);
+
+    adminServiceRequestsCache = isPriest && Array.isArray(rawData) ? rawData : [];
     try {
-        const [memRes, litRes] = await Promise.all([
-            apiFetch(`${API_URL}?sheet=Membership_Requests`).catch(() => ({ status: "err" })),
-            apiFetch(`${API_URL}?sheet=Liturgy_Schedule`).catch(() => ({ status: "err" }))
-        ]);
-        if (memRes.status === "success") adminMembershipRequestsCache = memRes.data || [];
-        if (litRes.status === "success") adminLiturgyScheduleCache = litRes.data || [];
+        const promises = [apiFetch(`${API_URL}?sheet=Liturgy_Schedule`).catch(() => ({ status: "err" }))];
+        if (isAdmin) promises.push(apiFetch(`${API_URL}?sheet=Membership_Requests`).catch(() => ({ status: "err" })));
+        const results = await Promise.all(promises);
+        if (results[0] && results[0].status === "success") adminLiturgyScheduleCache = results[0].data || [];
+        if (isAdmin && results[1] && results[1].status === "success") adminMembershipRequestsCache = results[1].data || [];
     } catch (e) {}
-    switchServiceRequestsView(currentServiceRequestsSubView || 'inbox');
+
+    let defaultView = isPriest ? 'inbox' : 'membership';
+    if (currentServiceRequestsSubView === 'liturgy') defaultView = 'liturgy';
+    else if (currentServiceRequestsSubView === 'inbox' && isPriest) defaultView = 'inbox';
+    else if (currentServiceRequestsSubView === 'membership' && isAdmin) defaultView = 'membership';
+    switchServiceRequestsView(defaultView);
 }
 
 function renderAdminServiceRequests() {
@@ -7431,6 +7461,7 @@ function renderAdminServiceRequests() {
                         if (r.Address) detailsParts.push(`<span>🏠 ${r.Address}</span>`);
                         if (r.PrefDate || r.PrefTime) detailsParts.push(`<span>🗓️ ${r.PrefDate || ''} ${r.PrefTime || ''}</span>`);
                         if (r.ConfPriest) detailsParts.push(`<span class="text-purple-800">✝️ <strong>${r.ConfPriest}</strong> (${r.ConfDate || ''} - ${r.ConfTime || ''})</span>`);
+                        else if (r.AssignedPriest) detailsParts.push(`<span class="text-blue-900">✝️ <strong>${r.AssignedPriest}</strong></span>`);
                         if (r.LiturgyLabel) detailsParts.push(`<span class="text-amber-800">⛪ <strong>${r.LiturgyLabel}</strong></span>`);
                         if (r.Notes) detailsParts.push(`<span class="text-slate-500">📝 ${r.Notes}</span>`);
                         return `
