@@ -7522,7 +7522,7 @@ function renderAdminServiceRequests() {
                                 <td class="p-3 text-center whitespace-nowrap">
                                     <div class="flex items-center justify-center gap-1.5 flex-wrap">
                                         ${renderContactButtons(r.RequesterPhone)}
-                                        ${(currentUser && currentUser.Role === 'Admin') ? `<button type="button" onclick="deleteAdminServiceRequest('${r.RequestID}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[11px] font-black transition cursor-pointer" title="حذف الطلب نهائياً">🗑️ حذف</button>` : ''}
+                                        ${(currentUser && (currentUser.Role === 'Admin' || isPriestUser(currentUser))) ? `<button type="button" onclick="deleteAdminServiceRequest('${r.RequestID}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-[11px] font-black transition cursor-pointer" title="حذف الطلب نهائياً">🗑️ حذف</button>` : ''}
                                     </div>
                                 </td>
                             </tr>
