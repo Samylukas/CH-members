@@ -1,5 +1,5 @@
-// Service Worker - منظومة الخدمة والرعاية الكنسية (v54 Offline Layout & Local Tailwind Support)
-const CACHE_NAME = 'church-system-cache-v54';
+// Service Worker - منظومة الخدمة والرعاية الكنسية (v55 Offline Layout & Local Tailwind Support)
+const CACHE_NAME = 'church-system-cache-v55';
 const APP_SHELL = [
     './',
     './index.html',

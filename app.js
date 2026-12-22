@@ -1703,8 +1703,8 @@ function shareSSPeriodReportWhatsApp() {
     const stage = document.getElementById('ssReportStage')?.value || "الكل";
     const grade = document.getElementById('ssReportGrade')?.value || "كل الصفوف";
     const gender = document.getElementById('ssReportGender')?.value || "";
-    const fromD = (document.getElementById('ssReportFromDate')?.value || "").trim() || "البداية";
-    const toD = (document.getElementById('ssReportToDate')?.value || "").trim() || "اليوم";
+    const fromD = formatDisplayDate((document.getElementById('ssReportFromDate')?.value || "").trim()) || "البداية";
+    const toD = formatDisplayDate((document.getElementById('ssReportToDate')?.value || "").trim()) || "اليوم";
     const genderLabel = gender === 'ذكر' ? ' (بنين)' : gender === 'انثي' ? ' (بنات)' : '';
 
     let text = `*تقرير الحضور المجمع - مدارس الأحد${genderLabel}*\n`;
@@ -2651,7 +2651,7 @@ function shareMeetingsHistoryWhatsApp() {
 }
 
 function printServantsMeetingRoster() {
-    const meetingName = document.getElementById('servantsMeetingName')?.value || "اجتماع الخدام الأسبوعي", meetingDate = document.getElementById('servantsMeetingDate')?.value || "";
+    const meetingName = document.getElementById('servantsMeetingName')?.value || "اجتماع الخدام الأسبوعي", meetingDate = formatDisplayDate(document.getElementById('servantsMeetingDate')?.value || "");
     if (currentServantsMeetingList.length === 0) { alert("لا يوجد أسماء في الكشف للمشاركة!"); return; }
     let text = `*كشف حضور: ${meetingName}*
 التاريخ: ${meetingDate}
@@ -3947,7 +3947,10 @@ async function handleFormSubmit(e) {
             const itemName = payload["الاسم ثلاثي"] || payload["ChildName"] || payload["MemberName"] || payload["ServantName"] || "سجل";
             sendAuditLog(action === "add" ? "إضافة سجل" : "تعديل سجل", currentTab, `${itemName}${action === 'update' ? ' (#' + recIdVal + ')' : ''}`);
             closeModal();
-            await loadData();
+            if (currentTab === 'Names') { namesCacheData = []; cachedFamiliesRosterIndex = null; }
+            else if (currentTab === 'Servants') { servantsCacheData = []; }
+            else if (currentTab === 'Visitations') { visitationsData = []; }
+            await loadData(true);
         } else alert("خطأ: " + data.message);
     } catch (err) { alert("حدث خطأ أثناء الحفظ."); }
     finally { if (btn) { btn.disabled = false; btn.innerHTML = `حفظ السجل`; } }
@@ -3964,7 +3967,10 @@ async function deleteRecord(id) {
         const res = await apiPost({ sheet: currentTab, action: "delete", data: { [Object.keys(rawData[0])[0]]: id } });
         if (res.status === "success") {
             sendAuditLog("حذف سجل", currentTab, `تم حذف السجل رقم #${id} ${targetName ? '(' + targetName + ')' : ''}`);
-            await loadData();
+            if (currentTab === 'Names') { namesCacheData = []; cachedFamiliesRosterIndex = null; }
+            else if (currentTab === 'Servants') { servantsCacheData = []; }
+            else if (currentTab === 'Visitations') { visitationsData = []; }
+            await loadData(true);
         }
     } catch (err) { alert("فشل الحذف"); } finally { showLoader(false); }
 }
@@ -6005,8 +6011,8 @@ function exportSSPeriodReportPdf() {
     const stage = document.getElementById('ssReportStage')?.value || "كل المراحل";
     const grade = document.getElementById('ssReportGrade')?.value || "كل الصفوف";
     const gender = document.getElementById('ssReportGender')?.value || "";
-    const fromD = (document.getElementById('ssReportFromDate')?.value || "").trim() || "البداية";
-    const toD = (document.getElementById('ssReportToDate')?.value || "").trim() || "اليوم";
+    const fromD = formatDisplayDate((document.getElementById('ssReportFromDate')?.value || "").trim()) || "البداية";
+    const toD = formatDisplayDate((document.getElementById('ssReportToDate')?.value || "").trim()) || "اليوم";
     const genderLabel = gender === 'ذكر' ? ' — بنين' : gender === 'انثي' ? ' — بنات' : '';
 
     const rowsHtml = currentSSReportRows.map((r, idx) => `
@@ -6098,7 +6104,7 @@ function exportServantsMeetingPdf() {
         return;
     }
     const meetingName = document.getElementById('servantsMeetingName')?.value || "اجتماع الخدام الأسبوعي";
-    const meetingDate = document.getElementById('servantsMeetingDate')?.value || "";
+    const meetingDate = formatDisplayDate(document.getElementById('servantsMeetingDate')?.value || "");
 
     const rowsHtml = currentServantsMeetingList.map((s, idx) => `
         <tr>
@@ -6842,6 +6848,26 @@ async function loadPublicServicesMeta() {
             if (dl && publicServicesMeta.areas.length > 0) {
                 dl.innerHTML = publicServicesMeta.areas.map(a => `<option value="${a}">`).join('');
             }
+            // تحديث القوائم المفتوحة حالياً فوراً بمجرد وصول البيانات من السيرفر
+            const priestSel = document.getElementById('csConfPriest');
+            if (priestSel && publicServicesMeta.priests.length > 0) {
+                const prevP = priestSel.value;
+                priestSel.innerHTML = `<option value="">اختر أب الاعتراف...</option>` + publicServicesMeta.priests.map(p => `<option value="${p}">${p}</option>`).join('');
+                if (prevP) priestSel.value = prevP;
+            }
+            const areaSel = document.getElementById('csArea');
+            if (areaSel && publicServicesMeta.areas.length > 0) {
+                const prevA = areaSel.value;
+                areaSel.innerHTML = `<option value="">اختر المنطقة</option>` + publicServicesMeta.areas.map(a => `<option value="${a}">${a}</option>`).join('');
+                if (prevA) areaSel.value = prevA;
+            }
+            const litSel = document.getElementById('csLiturgyDayId');
+            if (litSel) {
+                const openDays = (publicServicesMeta.liturgyDays || []).filter(d => d.status === 'مفتوح' && Number(d.booked || 0) < Number(d.max || 99));
+                litSel.innerHTML = openDays.length > 0
+                    ? `<option value="">اختر يوم القداس المتاح...</option>` + openDays.map(d => `<option value="${d.id}">${d.date} — ${d.label} (متبقي ${Math.max(0, Number(d.max) - Number(d.booked || 0))})</option>`).join('')
+                    : `<option value="">لا توجد أيام قداسات مفتوحة حالياً (يرجى التواصل مع السكرتارية)</option>`;
+            }
         }
     } catch (e) {}
 }
@@ -6938,7 +6964,7 @@ function onPublicConfPriestChange(priestName) {
     if (!dateSel || !slotSel) return;
 
     const slots = (publicServicesMeta.confessionSlots || []).filter(s =>
-        normalizeArabic(s.priest) === normalizeArabic(priestName) && s.status === 'متاح'
+        isSameConfessionFatherClient(priestName, s.priest) && s.status === 'متاح'
     );
     const byDate = {};
     slots.forEach(s => {
@@ -6964,7 +6990,7 @@ function onPublicConfDateChange(dateStr) {
     if (!slotSel) return;
 
     const slots = (publicServicesMeta.confessionSlots || []).filter(s =>
-        normalizeArabic(s.priest) === normalizeArabic(priestName) && s.date === dateStr && s.status === 'متاح'
+        isSameConfessionFatherClient(priestName, s.priest) && s.date === dateStr && s.status === 'متاح'
     );
     if (slots.length === 0) {
         slotSel.innerHTML = `<option value="">لا توجد مواعيد متاحة</option>`;
@@ -7061,6 +7087,19 @@ function cancelEditServiceRequest() {
     document.getElementById('csEditModeBanner')?.classList.add('hidden');
     const btn = document.getElementById('csSubmitBtn');
     if (btn) btn.innerText = "إرسال الطلب";
+}
+
+function clearLookupServiceRequest() {
+    const codeInp = document.getElementById('csLookupCode');
+    const phoneInp = document.getElementById('csLookupPhone');
+    const msgEl = document.getElementById('csLookupStatusMsg');
+    if (codeInp) codeInp.value = "";
+    if (phoneInp) phoneInp.value = "";
+    if (msgEl) { msgEl.innerText = ""; msgEl.classList.add('hidden'); }
+    cancelEditServiceRequest();
+    cancelEditMembershipRequest();
+    document.getElementById('csRequestForm')?.reset();
+    document.getElementById('csRequestForm')?.classList.add('hidden');
 }
 
 async function lookupPreviousServiceRequest() {
@@ -7429,9 +7468,7 @@ async function updateAdminServiceRequestStatus(requestId, newStatus) {
     try {
         const res = await apiPost({ action: 'update_service_request_status', data: { requestId, status: newStatus } });
         if (res.status === "success") {
-            const item = adminServiceRequestsCache.find(r => r.RequestID === requestId);
-            if (item) item.Status = newStatus;
-            renderAdminServiceRequests();
+            await loadData(true);
         }
     } catch (e) { alert("تعذر تحديث الحالة"); }
 }
@@ -7483,7 +7520,9 @@ async function handleMembershipDecision(requestId, decision) {
         const res = await apiPost({ action: 'approve_membership_request', data: { requestId, decision } });
         if (res.status === "success") {
             alert("✓ " + (res.message || "تم تنفيذ العملية بنجاح"));
-            await initAdminServiceRequestsView();
+            namesCacheData = [];
+            cachedFamiliesRosterIndex = null;
+            await loadData(true);
         } else {
             alert("⚠️ " + (res.message || "حدث خطأ"));
         }

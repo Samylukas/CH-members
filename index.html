@@ -372,8 +372,9 @@
                             <label class="block text-xs font-bold text-slate-600 mb-1">رقم التليفون المسجل في الطلب</label>
                             <input type="tel" id="csLookupPhone" dir="ltr" inputmode="tel" onblur="this.value = normalizeEgyptianPhone(this.value)" placeholder="01xxxxxxxxx" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-left outline-none">
                         </div>
-                        <div>
-                            <button type="button" id="csLookupBtn" onclick="lookupPreviousServiceRequest()" class="w-full py-2.5 px-4 rounded-xl bg-[#1e3a8a] hover:bg-[#0f296b] text-white font-black text-xs shadow-sm transition cursor-pointer">🔍 البحث عن طلبي</button>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="csLookupBtn" onclick="lookupPreviousServiceRequest()" class="flex-1 py-2.5 px-4 rounded-xl bg-[#1e3a8a] hover:bg-[#0f296b] text-white font-black text-xs shadow-sm transition cursor-pointer">🔍 البحث عن طلبي</button>
+                            <button type="button" onclick="clearLookupServiceRequest()" class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-black text-xs transition cursor-pointer whitespace-nowrap">🧹 مسح البيانات</button>
                         </div>
                     </div>
                     <div id="csLookupStatusMsg" class="hidden text-xs font-bold p-3 rounded-xl"></div>
@@ -1585,6 +1586,6 @@ function togglePasswordVisibilityInline() {
     </div>
 </div>
 
-<script src="app.js?v=54"></script>
+<script src="app.js?v=55"></script>
 </body>
 </html>
