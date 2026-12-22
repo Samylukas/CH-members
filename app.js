@@ -6852,8 +6852,17 @@ async function loadPublicServicesMeta() {
             const priestSel = document.getElementById('csConfPriest');
             if (priestSel && publicServicesMeta.priests.length > 0) {
                 const prevP = priestSel.value;
+                const prevD = document.getElementById('csConfDate')?.value || "";
                 priestSel.innerHTML = `<option value="">اختر أب الاعتراف...</option>` + publicServicesMeta.priests.map(p => `<option value="${p}">${p}</option>`).join('');
-                if (prevP) priestSel.value = prevP;
+                if (prevP) {
+                    priestSel.value = prevP;
+                    onPublicConfPriestChange(prevP);
+                    const dateSel = document.getElementById('csConfDate');
+                    if (prevD && dateSel && Array.from(dateSel.options).some(o => o.value === prevD)) {
+                        dateSel.value = prevD;
+                        onPublicConfDateChange(prevD);
+                    }
+                }
             }
             const assignedPriestSel = document.getElementById('csAssignedPriest');
             if (assignedPriestSel && publicServicesMeta.priests.length > 0) {
@@ -6970,6 +6979,7 @@ function selectChurchService(typeKey) {
                 </div>
             </div>
         `;
+        loadPublicServicesMeta();
     }
 }
 
@@ -7075,6 +7085,7 @@ async function submitChurchServiceRequest(e) {
             await loadPublicServicesMeta();
         } else {
             alert("⚠️ " + (data.message || "تعذر إرسال الطلب، حاول مرة أخرى."));
+            await loadPublicServicesMeta();
         }
     } catch (err) {
         alert("تعذر الاتصال بالسيرفر، تأكد من الإنترنت وحاول مرة أخرى.");
