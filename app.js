@@ -6849,13 +6849,13 @@ async function loadPublicServicesMeta() {
 function selectChurchService(typeKey) {
     currentSelectedPublicService = typeKey;
     document.querySelectorAll('.cs-srv-card').forEach(c => {
-        c.classList.remove('border-2', 'border-[#5c1623]', 'bg-amber-50/40');
+        c.classList.remove('border-2', 'border-[#1e3a8a]', 'bg-amber-50/40');
         c.classList.add('border', 'border-amber-200/80');
     });
     const activeCard = document.getElementById(`csCard_${typeKey}`);
     if (activeCard) {
         activeCard.classList.remove('border', 'border-amber-200/80');
-        activeCard.classList.add('border-2', 'border-[#5c1623]', 'bg-amber-50/40');
+        activeCard.classList.add('border-2', 'border-[#1e3a8a]', 'bg-amber-50/40');
         const rad = activeCard.querySelector('input[type="radio"]');
         if (rad) rad.checked = true;
     }
@@ -7081,6 +7081,66 @@ async function lookupPreviousServiceRequest() {
         const data = await res.json();
         if (data.status === "success" && data.request) {
             const req = data.request;
+
+            // 1. إذا كان الطلب طلب عضوية (MB-)
+            if (data.isMembership) {
+                if (String(req.Status || "").trim() !== "قيد المراجعة") {
+                    if (msgEl) {
+                        msgEl.className = "text-xs font-bold p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900";
+                        msgEl.innerText = `ℹ️ حالة طلب العضوية (${code}) حالياً: "${req.Status}". لا يمكن تعديل الطلب بعد المراجعة والاعتماد.`;
+                        msgEl.classList.remove('hidden');
+                    }
+                    return;
+                }
+                if (msgEl) msgEl.classList.add('hidden');
+                let parsed = {};
+                try { parsed = JSON.parse(req.PayloadJSON || '{}'); } catch (e) {}
+                openMembershipSubView();
+                document.getElementById('memEditRequestId').value = req.RequestID;
+                document.getElementById('memEditBannerCode').innerText = req.RequestID;
+                document.getElementById('memEditBanner')?.classList.remove('hidden');
+
+                if (req.Mode === 'update') {
+                    switchMembershipMode('update');
+                    document.getElementById('memUpdNid').value = req.HeadNid || parsed.headNid || "";
+                    document.getElementById('memUpdName').value = req.HeadName || parsed.headName || "";
+                    document.getElementById('memUpdPhone').value = req.HeadPhone || parsed.headPhone || "";
+                    document.getElementById('memUpdArea').value = parsed.area || "";
+                    document.getElementById('memUpdDetails').value = parsed.details || "";
+                    document.getElementById('btnSubmitMemUpd').innerText = "💾 حفظ تعديلات طلب التحديث";
+                } else {
+                    switchMembershipMode('new');
+                    document.getElementById('memHeadName').value = parsed.headName || req.HeadName || "";
+                    document.getElementById('memHeadNid').value = parsed.headNid || req.HeadNid || "";
+                    document.getElementById('memHeadPhone').value = parsed.headPhone || req.HeadPhone || "";
+                    document.getElementById('memArea').value = parsed.area || "";
+                    document.getElementById('memMarital').value = parsed.marital || "";
+                    document.getElementById('memAddress').value = parsed.address || "";
+                    document.getElementById('memJob').value = parsed.job || "";
+                    document.getElementById('memFather').value = parsed.father || "";
+                    document.getElementById('memWifeName').value = parsed.wifeName || "";
+                    document.getElementById('memWifeNid').value = parsed.wifeNid || "";
+                    document.getElementById('memWifePhone').value = parsed.wifePhone || "";
+                    document.getElementById('memWifeJob').value = parsed.wifeJob || "";
+                    const chList = document.getElementById('memChildrenList');
+                    if (chList) {
+                        chList.innerHTML = "";
+                        (parsed.children || []).forEach(c => {
+                            addMembershipChildRow();
+                            const lastRow = chList.lastElementChild;
+                            if (lastRow) {
+                                lastRow.querySelector('.mc-name').value = c.name || "";
+                                lastRow.querySelector('.mc-gender').value = c.gender || "ذكر";
+                                lastRow.querySelector('.mc-stage').value = c.stage || "";
+                            }
+                        });
+                    }
+                    document.getElementById('btnSubmitMemNew').innerText = "💾 حفظ تعديلات طلب العضوية";
+                }
+                return;
+            }
+
+            // 2. طلبات الخدمة العادية
             if (req.Status !== "جديد") {
                 if (msgEl) {
                     msgEl.className = "text-xs font-bold p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900";
@@ -7103,6 +7163,8 @@ async function lookupPreviousServiceRequest() {
             if (document.getElementById('csTargetName')) document.getElementById('csTargetName').value = req.TargetName || "";
             if (document.getElementById('csTargetPhone')) document.getElementById('csTargetPhone').value = req.TargetPhone || "";
             if (document.getElementById('csAddress')) document.getElementById('csAddress').value = req.Address || "";
+            if (document.getElementById('csPrefDate') && req.PrefDate) document.getElementById('csPrefDate').value = toIsoDateInputVal(req.PrefDate);
+            if (document.getElementById('csPrefTime') && req.PrefTime) document.getElementById('csPrefTime').value = req.PrefTime;
             if (document.getElementById('csNotes')) document.getElementById('csNotes').value = req.Notes || "";
             document.getElementById('csRequestForm')?.scrollIntoView({ behavior: 'smooth' });
         } else {
@@ -7127,7 +7189,18 @@ function openMembershipSubView() {
     switchMembershipMode('new');
 }
 
+function cancelEditMembershipRequest() {
+    const idInp = document.getElementById('memEditRequestId');
+    if (idInp) idInp.value = "";
+    document.getElementById('memEditBanner')?.classList.add('hidden');
+    const b1 = document.getElementById('btnSubmitMemNew');
+    const b2 = document.getElementById('btnSubmitMemUpd');
+    if (b1) b1.innerText = "إرسال طلب العضوية";
+    if (b2) b2.innerText = "إرسال طلب التحديث للمراجعة";
+}
+
 function backToMainServicesView() {
+    cancelEditMembershipRequest();
     document.getElementById('csMembershipView')?.classList.add('hidden');
     document.getElementById('csMainServicesView')?.classList.remove('hidden');
 }
@@ -7138,12 +7211,12 @@ function switchMembershipMode(mode) {
     const formNew = document.getElementById('memNewForm');
     const formUpd = document.getElementById('memUpdateForm');
     if (mode === 'new') {
-        btnNew.className = "p-3.5 rounded-2xl border-2 border-[#5c1623] bg-white text-right transition cursor-pointer";
+        btnNew.className = "p-3.5 rounded-2xl border-2 border-[#1e3a8a] bg-white text-right transition cursor-pointer";
         btnUpd.className = "p-3.5 rounded-2xl border border-amber-200 bg-white/70 text-right transition cursor-pointer";
         formNew?.classList.remove('hidden');
         formUpd?.classList.add('hidden');
     } else {
-        btnUpd.className = "p-3.5 rounded-2xl border-2 border-[#5c1623] bg-white text-right transition cursor-pointer";
+        btnUpd.className = "p-3.5 rounded-2xl border-2 border-[#1e3a8a] bg-white text-right transition cursor-pointer";
         btnNew.className = "p-3.5 rounded-2xl border border-amber-200 bg-white/70 text-right transition cursor-pointer";
         formUpd?.classList.remove('hidden');
         formNew?.classList.add('hidden');
@@ -7206,19 +7279,24 @@ async function submitMembershipRequest(e, mode) {
 
     const btn = document.getElementById(mode === 'new' ? 'btnSubmitMemNew' : 'btnSubmitMemUpd');
     if (btn) { btn.disabled = true; btn.innerText = "جاري الإرسال..."; }
+    const memEditId = (document.getElementById('memEditRequestId')?.value || "").trim();
+    const memAction = memEditId ? 'update_membership_request' : 'submit_membership_request';
+    if (memEditId) payload.requestId = memEditId;
+
     try {
         const res = await fetch(API_URL, {
             method: 'POST',
-            body: JSON.stringify({ action: 'submit_membership_request', data: payload })
+            body: JSON.stringify({ action: memAction, data: payload })
         });
         const data = await res.json();
         if (data.status === "success") {
+            cancelEditMembershipRequest();
             document.getElementById('csMembershipView')?.classList.add('hidden');
             const box = document.getElementById('csReceiptBox');
             if (box) {
                 box.classList.remove('hidden');
-                document.getElementById('csReceiptTitle').innerText = mode === 'new' ? "تم إرسال طلب العضوية الجديدة بنجاح" : "تم إرسال طلب تحديث البيانات بنجاح";
-                document.getElementById('csReceiptCode').innerText = data.requestId || "MB-OK";
+                document.getElementById('csReceiptTitle').innerText = memEditId ? "تم تعديل طلب العضوية بنجاح" : (mode === 'new' ? "تم إرسال طلب العضوية الجديدة بنجاح" : "تم إرسال طلب تحديث البيانات بنجاح");
+                document.getElementById('csReceiptCode').innerText = data.requestId || memEditId || "MB-OK";
                 document.getElementById('csReceiptNote').innerText = "سيتم مراجعة الطلب من قِبل السكرتارية واعتماده في قاعدة بيانات الكنيسة.";
             }
         } else {
