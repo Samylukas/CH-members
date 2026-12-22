@@ -200,7 +200,8 @@ const TABS_INFO = {
     "Servants": { label: "إدارة الخدام", desc: "توزيع الصلاحيات وربط الخدام", svg: ICONS.servants, accent: "from-purple-500 to-violet-600", iconBg: "bg-purple-50 ring-purple-100", hoverText: "group-hover:text-purple-700", roles: ["Admin"] },
     "Audit_Log": { label: "سجل المراقبة", desc: "متابعة دخول الخدام والتعديلات", svg: ICONS.audit, accent: "from-slate-600 to-slate-800", iconBg: "bg-slate-100 ring-slate-200", hoverText: "group-hover:text-slate-900", roles: ["Admin"] },
     "Birthdays": { label: "أعياد الميلاد", desc: "أعياد ميلاد الشهر والتهنئة الفورية", svg: ICONS.birthdays, accent: "from-pink-500 to-rose-600", iconBg: "bg-pink-50 ring-pink-100", hoverText: "group-hover:text-pink-700", roles: ["Admin", "Priest", "SundaySchool_Admin", "Stage_Leader", "Class_Servant"] },
-    "Confessions": { label: "سجل الاعترافات", desc: "سجل اعترافات الأبناء (للآباء الكهنة فقط)", svg: ICONS.cross, accent: "from-purple-600 to-indigo-700", iconBg: "bg-purple-50 ring-purple-200", hoverText: "group-hover:text-purple-800", roles: ["Priest", "Admin"], priestOnly: true }
+    "Confessions": { label: "سجل الاعترافات", desc: "سجل اعترافات الأبناء (للآباء الكهنة فقط)", svg: ICONS.cross, accent: "from-purple-600 to-indigo-700", iconBg: "bg-purple-50 ring-purple-200", hoverText: "group-hover:text-purple-800", roles: ["Priest", "Admin"], priestOnly: true },
+    "Service_Requests": { label: "طلبات الخدمة والعضويات", desc: "الافتقاد والمناولة والصلاة والعضويات والقداسات", svg: ICONS.meetings, accent: "from-rose-700 to-amber-600", iconBg: "bg-rose-50 ring-rose-200", hoverText: "group-hover:text-rose-800", roles: ["Admin", "Priest"] }
 };
 
 // 4. هياكل البيانات ونماذج الإضافة والتعديل
@@ -457,6 +458,13 @@ async function handleLogin(e) {
 
 function logout() {
     sendAuditLog("تسجيل خروج", "النظام", "قام الخادم بتسجيل الخروج");
+    try {
+        if (currentUser && currentUser.Username) {
+            const uKey = `_${normalizeArabic(currentUser.Username)}`;
+            localStorage.removeItem(`church_sheet_cache_Confessions_Log${uKey}`);
+            localStorage.removeItem(`church_sheet_cache_Priest_Members${uKey}`);
+        }
+    } catch (e) {}
     sessionStorage.removeItem('church_current_user');
     sessionStorage.removeItem('church_session_token');
     setTimeout(() => location.reload(), 200);
@@ -544,8 +552,8 @@ function loadSection(sectionKey) {
     const info = TABS_INFO[sectionKey];
     if (info) document.getElementById('currentTabTitle').innerHTML = `${info.label}`;
 
-    ['namesViewSwitcher', 'ssViewSwitcher', 'meetingsViewSwitcher', 'visitationsViewSwitcher', 'servantsViewSwitcher'].forEach(id => { const el = document.getElementById(id); el?.classList.add('hidden'); el?.classList.remove('flex'); });
-    ['sundaySchoolLiveSection', 'sundaySchoolReportSection', 'sundaySchoolChartsSection', 'servantsMeetingLiveSection', 'meetingsHistorySection', 'meetingsManageSection', 'visitationDashboardSection', 'visitationReportsSection', 'priestConfessionsSection', 'servantsConfessionsSection', 'birthdaysSection', 'namesRosterSection', 'namesFilterSection', 'namesPlaceholder', 'familyResultsContainer', 'standardSearchContainer', 'standardCardsContainer'].forEach(id => {
+    ['namesViewSwitcher', 'ssViewSwitcher', 'meetingsViewSwitcher', 'visitationsViewSwitcher', 'servantsViewSwitcher', 'serviceRequestsViewSwitcher', 'confessionsViewSwitcher'].forEach(id => { const el = document.getElementById(id); el?.classList.add('hidden'); el?.classList.remove('flex'); });
+    ['sundaySchoolLiveSection', 'sundaySchoolReportSection', 'sundaySchoolChartsSection', 'servantsMeetingLiveSection', 'meetingsHistorySection', 'meetingsManageSection', 'visitationDashboardSection', 'visitationReportsSection', 'priestConfessionsSection', 'priestConfessionSlotsSection', 'serviceRequestsAdminSection', 'servantsConfessionsSection', 'birthdaysSection', 'namesRosterSection', 'namesFilterSection', 'namesPlaceholder', 'familyResultsContainer', 'standardSearchContainer', 'standardCardsContainer'].forEach(id => {
         const el = document.getElementById(id);
         if (el) { el.classList.add('hidden'); if (id === 'sundaySchoolChartsSection') el.style.display = 'none'; }
     });
@@ -554,7 +562,7 @@ function loadSection(sectionKey) {
     const btnAdd = document.getElementById('btnAddNewRecord');
     const btnExp = document.getElementById('btnExportExcel');
     if (btnAdd) {
-        if (sectionKey === 'Audit_Log' || sectionKey === 'Confessions' || sectionKey === 'Birthdays') btnAdd.classList.add('hidden');
+        if (sectionKey === 'Audit_Log' || sectionKey === 'Confessions' || sectionKey === 'Birthdays' || sectionKey === 'Service_Requests') btnAdd.classList.add('hidden');
         else btnAdd.classList.remove('hidden');
     }
     if (btnExp) {
@@ -566,7 +574,8 @@ function loadSection(sectionKey) {
     else if (sectionKey === 'Sunday_School') { const sw = document.getElementById('ssViewSwitcher'); sw?.classList.remove('hidden'); sw?.classList.add('flex'); document.getElementById('btnPrintSundaySchool')?.classList.remove('hidden'); switchSSView('live'); }
     else if (sectionKey === 'Meetings_Attendance') { const sw = document.getElementById('meetingsViewSwitcher'); sw?.classList.remove('hidden'); sw?.classList.add('flex'); document.getElementById('btnPrintMeetings')?.classList.remove('hidden'); document.getElementById('btnPdfMeetings')?.classList.remove('hidden'); switchMeetingsView('live'); }
     else if (sectionKey === 'Visitations') { const sw = document.getElementById('visitationsViewSwitcher'); sw?.classList.remove('hidden'); sw?.classList.add('flex'); document.getElementById('btnPrintVisitReport')?.classList.remove('hidden'); document.getElementById('btnPdfVisitReport')?.classList.remove('hidden'); switchVisitationsView('dashboard'); }
-    else if (sectionKey === 'Confessions') { document.getElementById('priestConfessionsSection')?.classList.remove('hidden'); }
+    else if (sectionKey === 'Confessions') { const sw = document.getElementById('confessionsViewSwitcher'); sw?.classList.remove('hidden'); sw?.classList.add('flex'); switchPriestConfessionsSubView('log'); }
+    else if (sectionKey === 'Service_Requests') { const sw = document.getElementById('serviceRequestsViewSwitcher'); sw?.classList.remove('hidden'); sw?.classList.add('flex'); switchServiceRequestsView('inbox'); }
     else if (sectionKey === 'Birthdays') { document.getElementById('birthdaysSection')?.classList.remove('hidden'); }
     else if (sectionKey === 'Servants') { const sw = document.getElementById('servantsViewSwitcher'); sw?.classList.remove('hidden'); sw?.classList.add('flex'); switchServantsView('list'); }
     else { document.getElementById('standardSearchContainer')?.classList.remove('hidden'); document.getElementById('standardCardsContainer')?.classList.remove('hidden'); const sInp = document.getElementById('searchInput'); if (sInp) sInp.value = ""; }
@@ -4213,6 +4222,8 @@ async function loadData(force = false) {
                     else renderStandardCards();
                 } else if (currentTab === 'Confessions') {
                     await initPriestConfessionsView();
+                } else if (currentTab === 'Service_Requests') {
+                    await initAdminServiceRequestsView();
                 } else if (currentTab === 'Servants') {
                     servantsCacheData = rawData;
                     if (currentServantsView === 'confessions') initServantsConfessionsView(); else renderStandardCards();
@@ -5410,6 +5421,7 @@ async function warmOfflineCachesInBackground() {
         if (!navigator.onLine) break;
         try {
             await apiFetch(`${API_URL}?sheet=${encodeURIComponent(sh)}`);
+            await new Promise(r => setTimeout(r, 800)); // تخفيف الضغط المتزامن عند دخول 30 مستخدم
         } catch (e) {}
     }
 }
@@ -6761,3 +6773,779 @@ function exportBirthdaysExcel() {
 }
 
 /* ==================== نهاية الملف ==================== */
+
+// ==================== منظومة طلبات الخدمة الكنسية وعضويتي ومواعيد الاعتراف والقداسات (v52) ====================
+let publicServicesMeta = { areas: [], priests: [], confessionSlots: [], liturgyDays: [] };
+let currentSelectedPublicService = "";
+let adminServiceRequestsCache = [];
+let adminMembershipRequestsCache = [];
+let adminLiturgyScheduleCache = [];
+let priestOwnSlotsCache = [];
+let currentServiceRequestsSubView = "inbox";
+let currentPriestConfSubView = "log";
+
+const SERVICE_TYPE_LABELS = {
+    visit: "زيارة افتقاد",
+    sick: "زيارة مريض",
+    communion: "طلب مناولة",
+    prayer: "طلبة صلاة",
+    repose: "تراحيم",
+    confession: "حجز اعتراف",
+    membership: "عضويتي"
+};
+
+async function openChurchServicesPortal() {
+    const scr = document.getElementById('churchServicesPortalScreen');
+    if (scr) {
+        scr.classList.remove('hidden');
+        scr.style.display = 'block';
+    }
+    backToMainServicesView();
+    resetChurchServicesForm();
+    await loadPublicServicesMeta();
+}
+
+function closeChurchServicesPortal() {
+    const scr = document.getElementById('churchServicesPortalScreen');
+    if (scr) {
+        scr.style.display = 'none';
+        scr.classList.add('hidden');
+    }
+}
+
+async function loadPublicServicesMeta() {
+    try {
+        const res = await fetch(`${API_URL}?action=get_public_services_meta&t=${Date.now()}`);
+        const data = await res.json();
+        if (data && data.status === "success") {
+            publicServicesMeta = {
+                areas: Array.isArray(data.areas) ? data.areas : [],
+                priests: Array.isArray(data.priests) ? data.priests : [],
+                confessionSlots: Array.isArray(data.confessionSlots) ? data.confessionSlots : [],
+                liturgyDays: Array.isArray(data.liturgyDays) ? data.liturgyDays : []
+            };
+            const dl = document.getElementById('areasDatalist');
+            if (dl && publicServicesMeta.areas.length > 0) {
+                dl.innerHTML = publicServicesMeta.areas.map(a => `<option value="${a}">`).join('');
+            }
+        }
+    } catch (e) {}
+}
+
+function selectChurchService(typeKey) {
+    currentSelectedPublicService = typeKey;
+    document.querySelectorAll('.cs-srv-card').forEach(c => {
+        c.classList.remove('border-2', 'border-[#5c1623]', 'bg-amber-50/40');
+        c.classList.add('border', 'border-amber-200/80');
+    });
+    const activeCard = document.getElementById(`csCard_${typeKey}`);
+    if (activeCard) {
+        activeCard.classList.remove('border', 'border-amber-200/80');
+        activeCard.classList.add('border-2', 'border-[#5c1623]', 'bg-amber-50/40');
+        const rad = activeCard.querySelector('input[type="radio"]');
+        if (rad) rad.checked = true;
+    }
+
+    const form = document.getElementById('csRequestForm');
+    const dyn = document.getElementById('csDynamicFieldsContainer');
+    if (!form || !dyn) return;
+    form.classList.remove('hidden');
+
+    const areaOpts = `<option value="">اختر المنطقة</option>` + (publicServicesMeta.areas || []).map(a => `<option value="${a}">${a}</option>`).join('');
+
+    if (typeKey === 'visit' || typeKey === 'sick') {
+        dyn.innerHTML = `
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">المنطقة السكنية *</label>
+                <select id="csArea" required class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">${areaOpts}</select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">اسم الشخص المراد زيارته *</label><input type="text" id="csTargetName" required placeholder="الاسم بالكامل" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></div>
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">رقم تليفون للتواصل</label><input type="tel" id="csTargetPhone" dir="ltr" onblur="this.value = normalizeEgyptianPhone(this.value)" placeholder="01xxxxxxxxx" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-left"></div>
+            </div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">العنوان بالتفصيل *</label><textarea id="csAddress" required rows="2" placeholder="المنطقة، الشارع، رقم المبنى، وأقرب علامة مميزة" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></textarea></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">التاريخ المناسب (اختياري)</label><input type="text" id="csPrefDate" dir="ltr" placeholder="DD/MM/YYYY" onblur="this.value = formatDisplayDate(this.value)" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-center"></div>
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">الساعة المناسبة (اختياري)</label><input type="time" id="csPrefTime" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold"></div>
+            </div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات (اختياري)</label><textarea id="csNotes" rows="2" placeholder="أي تفاصيل إضافية تساعد السكرتارية" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></textarea></div>
+        `;
+    } else if (typeKey === 'communion') {
+        const openDays = (publicServicesMeta.liturgyDays || []).filter(d => d.status === 'مفتوح' && Number(d.booked || 0) < Number(d.max || 99));
+        const dayOpts = openDays.length > 0
+            ? `<option value="">اختر يوم القداس المتاح...</option>` + openDays.map(d => `<option value="${d.id}">${d.date} — ${d.label} (متبقي ${Math.max(0, Number(d.max) - Number(d.booked || 0))})</option>`).join('')
+            : `<option value="">لا توجد أيام قداسات مفتوحة حالياً (يرجى التواصل مع السكرتارية)</option>`;
+        dyn.innerHTML = `
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">يوم القداس المتاح للمناولة *</label>
+                <select id="csLiturgyDayId" required class="w-full p-2.5 bg-amber-50/50 border border-amber-300 rounded-xl text-xs font-black text-amber-950">${dayOpts}</select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">اسم المريض / طالب المناولة *</label><input type="text" id="csTargetName" required placeholder="الاسم بالكامل" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></div>
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">المنطقة السكنية *</label><select id="csArea" required class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">${areaOpts}</select></div>
+            </div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">العنوان بالتفصيل *</label><textarea id="csAddress" required rows="2" placeholder="العنوان التفصيلي لتسهيل وصول الأب الكاهن" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></textarea></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">ملاحظات (اختياري)</label><textarea id="csNotes" rows="2" placeholder="هل يوجد صيام / حالة خاصة..." class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></textarea></div>
+        `;
+    } else if (typeKey === 'prayer' || typeKey === 'repose') {
+        const lbl = typeKey === 'prayer' ? "الأسماء ونص طلبة الصلاة *" : "أسماء المنتقلين (للترحيم) *";
+        const ph = typeKey === 'prayer' ? "اكتب الأسماء ونص الطلبة..." : "اكتب أسماء المنتقلين...";
+        dyn.innerHTML = `
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">${lbl}</label><textarea id="csNotes" required rows="4" placeholder="${ph}" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></textarea></div>
+        `;
+    } else if (typeKey === 'confession') {
+        const priestsList = (publicServicesMeta.priests || []);
+        const pOpts = `<option value="">اختر أب الاعتراف...</option>` + priestsList.map(p => `<option value="${p}">${p}</option>`).join('');
+        dyn.innerHTML = `
+            <div class="bg-purple-50/60 border border-purple-200 rounded-2xl p-4 space-y-3">
+                <h4 class="text-xs font-black text-purple-900">✝️ بيانات حجز الاعتراف</h4>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">أب الاعتراف *</label>
+                    <select id="csConfPriest" required onchange="onPublicConfPriestChange(this.value)" class="w-full p-2.5 bg-white border border-purple-200 rounded-xl text-xs font-bold">${pOpts}</select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">اليوم المتاح *</label>
+                    <select id="csConfDate" required onchange="onPublicConfDateChange(this.value)" class="w-full p-2.5 bg-white border border-purple-200 rounded-xl text-xs font-bold"><option value="">اختر أب الاعتراف أولاً...</option></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">الميعاد المتاح *</label>
+                    <select id="csConfSlotId" required class="w-full p-2.5 bg-white border border-purple-200 rounded-xl text-xs font-bold"><option value="">اختر اليوم أولاً...</option></select>
+                    <p id="csConfSlotHint" class="text-[11px] text-purple-800 font-bold mt-1"></p>
+                </div>
+            </div>
+        `;
+    }
+}
+
+function onPublicConfPriestChange(priestName) {
+    const dateSel = document.getElementById('csConfDate');
+    const slotSel = document.getElementById('csConfSlotId');
+    const hint = document.getElementById('csConfSlotHint');
+    if (!dateSel || !slotSel) return;
+
+    const slots = (publicServicesMeta.confessionSlots || []).filter(s =>
+        normalizeArabic(s.priest) === normalizeArabic(priestName) && s.status === 'متاح'
+    );
+    const byDate = {};
+    slots.forEach(s => {
+        if (!byDate[s.date]) byDate[s.date] = [];
+        byDate[s.date].push(s);
+    });
+    const dates = Object.keys(byDate).sort((a, b) => parseDateForSort(a) - parseDateForSort(b));
+    if (dates.length === 0) {
+        dateSel.innerHTML = `<option value="">لا توجد مواعيد متاحة حالياً لهذا الأب</option>`;
+        slotSel.innerHTML = `<option value="">لا توجد مواعيد</option>`;
+        if (hint) hint.innerText = "";
+        return;
+    }
+    dateSel.innerHTML = `<option value="">اختر اليوم المتاح...</option>` + dates.map(d => `<option value="${d}">${d} — (${byDate[d].length} مواعيد متاحة)</option>`).join('');
+    slotSel.innerHTML = `<option value="">اختر اليوم أولاً...</option>`;
+    if (hint) hint.innerText = "";
+}
+
+function onPublicConfDateChange(dateStr) {
+    const priestName = document.getElementById('csConfPriest')?.value || "";
+    const slotSel = document.getElementById('csConfSlotId');
+    const hint = document.getElementById('csConfSlotHint');
+    if (!slotSel) return;
+
+    const slots = (publicServicesMeta.confessionSlots || []).filter(s =>
+        normalizeArabic(s.priest) === normalizeArabic(priestName) && s.date === dateStr && s.status === 'متاح'
+    );
+    if (slots.length === 0) {
+        slotSel.innerHTML = `<option value="">لا توجد مواعيد متاحة</option>`;
+        if (hint) hint.innerText = "";
+        return;
+    }
+    slotSel.innerHTML = `<option value="">اختر الميعاد المناسب...</option>` + slots.map(s => `<option value="${s.id}">${s.time}</option>`).join('');
+    if (hint) hint.innerText = `متاح في هذا اليوم ${slots.length} مواعيد.`;
+}
+
+async function submitChurchServiceRequest(e) {
+    if (e) e.preventDefault();
+    const typeKey = currentSelectedPublicService;
+    if (!typeKey) { alert("يرجى اختيار نوع الخدمة أولاً"); return; }
+
+    const requesterName = (document.getElementById('csRequesterName')?.value || "").trim();
+    const requesterPhone = normalizeEgyptianPhone(document.getElementById('csRequesterPhone')?.value || "");
+    if (!requesterName || !isValidEgyptianPhone(requesterPhone, true)) {
+        alert("⚠️ يرجى إدخال الاسم ورقم التليفون بشكل صحيح.");
+        return;
+    }
+
+    const editId = (document.getElementById('csEditRequestId')?.value || "").trim();
+    const oldSlotId = (document.getElementById('csEditOldSlotId')?.value || "").trim();
+
+    const payload = {
+        serviceType: typeKey,
+        requesterName,
+        requesterPhone,
+        area: document.getElementById('csArea')?.value || "",
+        targetName: document.getElementById('csTargetName')?.value || "",
+        targetPhone: normalizeEgyptianPhone(document.getElementById('csTargetPhone')?.value || ""),
+        address: document.getElementById('csAddress')?.value || "",
+        prefDate: formatDisplayDate(document.getElementById('csPrefDate')?.value || ""),
+        prefTime: document.getElementById('csPrefTime')?.value || "",
+        liturgyDayId: document.getElementById('csLiturgyDayId')?.value || "",
+        confPriest: document.getElementById('csConfPriest')?.value || "",
+        confDate: document.getElementById('csConfDate')?.value || "",
+        confSlotId: document.getElementById('csConfSlotId')?.value || "",
+        notes: document.getElementById('csNotes')?.value || ""
+    };
+
+    const btn = document.getElementById('csSubmitBtn');
+    if (btn) { btn.disabled = true; btn.innerText = "جاري الإرسال..."; }
+
+    try {
+        const actionName = editId ? 'update_service_request' : 'submit_service_request';
+        const res = await fetch(API_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+                action: actionName,
+                data: editId ? { ...payload, requestId: editId, oldSlotId } : payload
+            })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+            document.getElementById('csMainServicesView')?.classList.add('hidden');
+            const box = document.getElementById('csReceiptBox');
+            if (box) {
+                box.classList.remove('hidden');
+                document.getElementById('csReceiptTitle').innerText = editId ? "تم تعديل طلبك بنجاح" : "تم إرسال طلبك بنجاح";
+                document.getElementById('csReceiptCode').innerText = data.requestId || editId;
+                document.getElementById('csReceiptNote').innerText = data.message || "ستتواصل معك السكرتارية أو الأب الكاهن قريباً.";
+            }
+            await loadPublicServicesMeta();
+        } else {
+            alert("⚠️ " + (data.message || "تعذر إرسال الطلب، حاول مرة أخرى."));
+        }
+    } catch (err) {
+        alert("تعذر الاتصال بالسيرفر، تأكد من الإنترنت وحاول مرة أخرى.");
+    } finally {
+        if (btn) { btn.disabled = false; btn.innerText = editId ? "حفظ التعديلات" : "إرسال الطلب"; }
+    }
+}
+
+function copyServiceReceiptCode() {
+    const code = document.getElementById('csReceiptCode')?.innerText || "";
+    if (code && navigator.clipboard) {
+        navigator.clipboard.writeText(code).then(() => alert("✓ تم نسخ رقم الطلب: " + code)).catch(() => {});
+    }
+}
+
+function resetChurchServicesForm() {
+    document.getElementById('csReceiptBox')?.classList.add('hidden');
+    document.getElementById('csMainServicesView')?.classList.remove('hidden');
+    document.getElementById('csRequestForm')?.classList.add('hidden');
+    document.getElementById('csRequestForm')?.reset();
+    cancelEditServiceRequest();
+}
+
+function cancelEditServiceRequest() {
+    document.getElementById('csEditRequestId').value = "";
+    document.getElementById('csEditOldSlotId').value = "";
+    document.getElementById('csEditModeBanner')?.classList.add('hidden');
+    const btn = document.getElementById('csSubmitBtn');
+    if (btn) btn.innerText = "إرسال الطلب";
+}
+
+async function lookupPreviousServiceRequest() {
+    const code = (document.getElementById('csLookupCode')?.value || "").trim().toUpperCase();
+    const phone = normalizeEgyptianPhone(document.getElementById('csLookupPhone')?.value || "");
+    const msgEl = document.getElementById('csLookupStatusMsg');
+    if (!code || !phone) {
+        alert("يرجى إدخال رقم الطلب ورقم التليفون المسجل.");
+        return;
+    }
+    const btn = document.getElementById('csLookupBtn');
+    if (btn) { btn.disabled = true; btn.innerText = "جاري البحث..."; }
+    try {
+        const res = await fetch(API_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'lookup_service_request', data: { requestId: code, phone } })
+        });
+        const data = await res.json();
+        if (data.status === "success" && data.request) {
+            const req = data.request;
+            if (req.Status !== "جديد") {
+                if (msgEl) {
+                    msgEl.className = "text-xs font-bold p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900";
+                    msgEl.innerText = `ℹ️ حالة الطلب (${code}) حالياً: "${req.Status}". لا يمكن تعديل الطلب بعد بدء تنفيذه؛ يرجى التواصل مع السكرتارية.`;
+                    msgEl.classList.remove('hidden');
+                }
+                return;
+            }
+            if (msgEl) msgEl.classList.add('hidden');
+            selectChurchService(req.ServiceType);
+            document.getElementById('csEditRequestId').value = req.RequestID;
+            document.getElementById('csEditOldSlotId').value = req.ConfSlotID || "";
+            document.getElementById('csEditBannerCode').innerText = req.RequestID;
+            document.getElementById('csEditModeBanner')?.classList.remove('hidden');
+            document.getElementById('csSubmitBtn').innerText = "💾 حفظ التعديلات";
+
+            document.getElementById('csRequesterName').value = req.RequesterName || "";
+            document.getElementById('csRequesterPhone').value = req.RequesterPhone || "";
+            if (document.getElementById('csArea')) document.getElementById('csArea').value = req.Area || "";
+            if (document.getElementById('csTargetName')) document.getElementById('csTargetName').value = req.TargetName || "";
+            if (document.getElementById('csTargetPhone')) document.getElementById('csTargetPhone').value = req.TargetPhone || "";
+            if (document.getElementById('csAddress')) document.getElementById('csAddress').value = req.Address || "";
+            if (document.getElementById('csNotes')) document.getElementById('csNotes').value = req.Notes || "";
+            document.getElementById('csRequestForm')?.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            if (msgEl) {
+                msgEl.className = "text-xs font-bold p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800";
+                msgEl.innerText = "⚠️ " + (data.message || "لم يتم العثور على طلب مطابق لرقم الطلب ورقم التليفون.");
+                msgEl.classList.remove('hidden');
+            }
+        }
+    } catch (e) {
+        alert("تعذر الاتصال بالسيرفر.");
+    } finally {
+        if (btn) { btn.disabled = false; btn.innerText = "🔍 البحث عن طلبي"; }
+    }
+}
+
+// --- بوابة عضويتي ---
+function openMembershipSubView() {
+    document.getElementById('csMainServicesView')?.classList.add('hidden');
+    document.getElementById('csReceiptBox')?.classList.add('hidden');
+    document.getElementById('csMembershipView')?.classList.remove('hidden');
+    switchMembershipMode('new');
+}
+
+function backToMainServicesView() {
+    document.getElementById('csMembershipView')?.classList.add('hidden');
+    document.getElementById('csMainServicesView')?.classList.remove('hidden');
+}
+
+function switchMembershipMode(mode) {
+    const btnNew = document.getElementById('btnMemModeNew');
+    const btnUpd = document.getElementById('btnMemModeUpdate');
+    const formNew = document.getElementById('memNewForm');
+    const formUpd = document.getElementById('memUpdateForm');
+    if (mode === 'new') {
+        btnNew.className = "p-3.5 rounded-2xl border-2 border-[#5c1623] bg-white text-right transition cursor-pointer";
+        btnUpd.className = "p-3.5 rounded-2xl border border-amber-200 bg-white/70 text-right transition cursor-pointer";
+        formNew?.classList.remove('hidden');
+        formUpd?.classList.add('hidden');
+    } else {
+        btnUpd.className = "p-3.5 rounded-2xl border-2 border-[#5c1623] bg-white text-right transition cursor-pointer";
+        btnNew.className = "p-3.5 rounded-2xl border border-amber-200 bg-white/70 text-right transition cursor-pointer";
+        formUpd?.classList.remove('hidden');
+        formNew?.classList.add('hidden');
+    }
+}
+
+function addMembershipChildRow() {
+    const list = document.getElementById('memChildrenList');
+    if (!list) return;
+    const row = document.createElement('div');
+    row.className = "mem-child-row bg-white p-3 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-2 items-center";
+    row.innerHTML = `
+        <input type="text" placeholder="اسم الابن / الابنة *" class="mc-name p-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold">
+        <select class="mc-gender p-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold"><option value="ذكر">ابن (ذكر)</option><option value="انثي">ابنة (أنثى)</option></select>
+        <input type="text" placeholder="المرحلة / العمل / تاريخ الميلاد" class="mc-stage p-2 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold">
+        <button type="button" onclick="this.closest('.mem-child-row').remove()" class="px-2.5 py-2 rounded-lg bg-rose-50 text-rose-700 text-xs font-black cursor-pointer">✕ حذف</button>
+    `;
+    list.appendChild(row);
+}
+
+async function submitMembershipRequest(e, mode) {
+    if (e) e.preventDefault();
+    let payload = { mode };
+    if (mode === 'new') {
+        const nid = (document.getElementById('memHeadNid')?.value || "").trim().replace(/\D/g, '');
+        if (!/^[23]\d{13}$/.test(nid)) { alert("⚠️ الرقم القومي لرب الأسرة يجب أن يكون 14 رقماً صحيحاً."); return; }
+        const children = Array.from(document.querySelectorAll('.mem-child-row')).map(r => ({
+            name: r.querySelector('.mc-name')?.value.trim() || "",
+            gender: r.querySelector('.mc-gender')?.value || "ذكر",
+            stage: r.querySelector('.mc-stage')?.value.trim() || ""
+        })).filter(c => c.name);
+        payload = {
+            mode: 'new',
+            headName: (document.getElementById('memHeadName')?.value || "").trim(),
+            headNid: nid,
+            headPhone: normalizeEgyptianPhone(document.getElementById('memHeadPhone')?.value || ""),
+            area: (document.getElementById('memArea')?.value || "").trim(),
+            marital: document.getElementById('memMarital')?.value || "",
+            address: (document.getElementById('memAddress')?.value || "").trim(),
+            job: (document.getElementById('memJob')?.value || "").trim(),
+            father: (document.getElementById('memFather')?.value || "").trim(),
+            wifeName: (document.getElementById('memWifeName')?.value || "").trim(),
+            wifeNid: (document.getElementById('memWifeNid')?.value || "").trim().replace(/\D/g, ''),
+            wifePhone: normalizeEgyptianPhone(document.getElementById('memWifePhone')?.value || ""),
+            wifeJob: (document.getElementById('memWifeJob')?.value || "").trim(),
+            children
+        };
+    } else {
+        const nid = (document.getElementById('memUpdNid')?.value || "").trim().replace(/\D/g, '');
+        if (!/^[23]\d{13}$/.test(nid)) { alert("⚠️ الرقم القومي يجب أن يكون 14 رقماً صحيحاً."); return; }
+        payload = {
+            mode: 'update',
+            headNid: nid,
+            headName: (document.getElementById('memUpdName')?.value || "").trim(),
+            headPhone: normalizeEgyptianPhone(document.getElementById('memUpdPhone')?.value || ""),
+            area: (document.getElementById('memUpdArea')?.value || "").trim(),
+            details: (document.getElementById('memUpdDetails')?.value || "").trim()
+        };
+    }
+
+    const btn = document.getElementById(mode === 'new' ? 'btnSubmitMemNew' : 'btnSubmitMemUpd');
+    if (btn) { btn.disabled = true; btn.innerText = "جاري الإرسال..."; }
+    try {
+        const res = await fetch(API_URL, {
+            method: 'POST',
+            body: JSON.stringify({ action: 'submit_membership_request', data: payload })
+        });
+        const data = await res.json();
+        if (data.status === "success") {
+            document.getElementById('csMembershipView')?.classList.add('hidden');
+            const box = document.getElementById('csReceiptBox');
+            if (box) {
+                box.classList.remove('hidden');
+                document.getElementById('csReceiptTitle').innerText = mode === 'new' ? "تم إرسال طلب العضوية الجديدة بنجاح" : "تم إرسال طلب تحديث البيانات بنجاح";
+                document.getElementById('csReceiptCode').innerText = data.requestId || "MB-OK";
+                document.getElementById('csReceiptNote').innerText = "سيتم مراجعة الطلب من قِبل السكرتارية واعتماده في قاعدة بيانات الكنيسة.";
+            }
+        } else {
+            alert("⚠️ " + (data.message || "تعذر إرسال الطلب"));
+        }
+    } catch (err) {
+        alert("تعذر الاتصال بالسيرفر.");
+    } finally {
+        if (btn) { btn.disabled = false; btn.innerText = mode === 'new' ? "إرسال طلب العضوية" : "إرسال طلب التحديث للمراجعة"; }
+    }
+}
+
+// ==================== لوحة تحكم الأدمن والكهنة: الطلبات + العضويات + أيام القداسات ====================
+function switchServiceRequestsView(view) {
+    currentServiceRequestsSubView = view;
+    document.getElementById('serviceRequestsAdminSection')?.classList.remove('hidden');
+    ['srvReqInboxPane', 'srvReqMembershipPane', 'srvReqLiturgyPane'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+    ['btnSrvReqInbox', 'btnSrvReqMembership', 'btnSrvReqLiturgy'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.className = "px-3.5 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900";
+    });
+    if (view === 'inbox') {
+        document.getElementById('srvReqInboxPane')?.classList.remove('hidden');
+        document.getElementById('btnSrvReqInbox').className = "px-3.5 py-2 rounded-lg text-xs font-black transition bg-white text-rose-800 shadow-sm";
+        renderAdminServiceRequests();
+    } else if (view === 'membership') {
+        document.getElementById('srvReqMembershipPane')?.classList.remove('hidden');
+        document.getElementById('btnSrvReqMembership').className = "px-3.5 py-2 rounded-lg text-xs font-black transition bg-white text-rose-800 shadow-sm";
+        renderAdminMembershipRequests();
+    } else {
+        document.getElementById('srvReqLiturgyPane')?.classList.remove('hidden');
+        document.getElementById('btnSrvReqLiturgy').className = "px-3.5 py-2 rounded-lg text-xs font-black transition bg-white text-rose-800 shadow-sm";
+        renderAdminLiturgySchedule();
+    }
+}
+
+async function initAdminServiceRequestsView() {
+    adminServiceRequestsCache = Array.isArray(rawData) ? rawData : [];
+    try {
+        const [memRes, litRes] = await Promise.all([
+            apiFetch(`${API_URL}?sheet=Membership_Requests`).catch(() => ({ status: "err" })),
+            apiFetch(`${API_URL}?sheet=Liturgy_Schedule`).catch(() => ({ status: "err" }))
+        ]);
+        if (memRes.status === "success") adminMembershipRequestsCache = memRes.data || [];
+        if (litRes.status === "success") adminLiturgyScheduleCache = litRes.data || [];
+    } catch (e) {}
+    switchServiceRequestsView(currentServiceRequestsSubView || 'inbox');
+}
+
+function renderAdminServiceRequests() {
+    const listEl = document.getElementById('adminSrvRequestsList');
+    if (!listEl) return;
+    const typeF = document.getElementById('adminSrvTypeFilter')?.value || "";
+    const statusF = document.getElementById('adminSrvStatusFilter')?.value || "";
+    const q = normalizeArabic(document.getElementById('adminSrvSearchInput')?.value || "").toLowerCase();
+
+    const filtered = [...adminServiceRequestsCache].reverse().filter(r => {
+        if (typeF && r.ServiceType !== typeF) return false;
+        if (statusF && r.Status !== statusF) return false;
+        if (q) {
+            const blob = normalizeArabic(`${r.RequestID} ${r.RequesterName} ${r.RequesterPhone} ${r.TargetName} ${r.Notes}`).toLowerCase();
+            if (!blob.includes(q)) return false;
+        }
+        return true;
+    });
+
+    const recCount = document.getElementById('recordCount');
+    if (recCount) recCount.innerText = `${filtered.length} طلب`;
+
+    if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="md:col-span-2 text-center py-12 bg-white rounded-2xl border border-dashed border-slate-300 text-slate-400 font-bold text-xs">لا توجد طلبات مطابقة</div>`;
+        return;
+    }
+
+    listEl.innerHTML = filtered.map(r => {
+        const stCls = r.Status === 'تم التنفيذ' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : r.Status === 'قيد التنفيذ' ? 'bg-amber-50 text-amber-800 border-amber-200' : r.Status === 'مغلق' ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-rose-50 text-rose-700 border-rose-200';
+        return `
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+                <div class="flex justify-between items-start gap-2">
+                    <div>
+                        <span class="font-mono text-[11px] font-black text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">${r.RequestID || '-'}</span>
+                        <span class="text-xs font-black text-slate-800 mr-1">${SERVICE_TYPE_LABELS[r.ServiceType] || r.ServiceType}</span>
+                    </div>
+                    <span class="text-[10px] font-black px-2.5 py-0.5 rounded-full border ${stCls}">${r.Status || 'جديد'}</span>
+                </div>
+                <div class="text-xs text-slate-600 font-semibold space-y-1">
+                    <p>👤 مقدم الطلب: <strong class="text-slate-900">${r.RequesterName || '-'}</strong> (<span class="font-mono" dir="ltr">${r.RequesterPhone || '-'}</span>)</p>
+                    ${r.TargetName ? `<p>🎯 الاسم: <strong>${r.TargetName}</strong> ${r.Area ? '| 📍 ' + r.Area : ''}</p>` : ''}
+                    ${r.Address ? `<p>🏠 العنوان: ${r.Address}</p>` : ''}
+                    ${r.ConfPriest ? `<p>✝️ الاعتراف: <strong>${r.ConfPriest}</strong> — ${r.ConfDate || ''} (${r.ConfTime || ''})</p>` : ''}
+                    ${r.LiturgyLabel ? `<p>🍷 القداس: <strong>${r.LiturgyLabel}</strong></p>` : ''}
+                    ${r.Notes ? `<p class="bg-slate-50 p-2 rounded-lg text-slate-700">📝 ${r.Notes}</p>` : ''}
+                </div>
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-1.5">${renderContactButtons(r.RequesterPhone)}</div>
+                    <select onchange="updateAdminServiceRequestStatus('${r.RequestID}', this.value)" class="w-auto p-1.5 bg-slate-50 border border-slate-300 rounded-lg text-[11px] font-bold">
+                        ${['جديد', 'قيد التنفيذ', 'تم التنفيذ', 'مغلق'].map(st => `<option value="${st}" ${r.Status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                    </select>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+async function updateAdminServiceRequestStatus(requestId, newStatus) {
+    try {
+        const res = await apiPost({ action: 'update_service_request_status', data: { requestId, status: newStatus } });
+        if (res.status === "success") {
+            const item = adminServiceRequestsCache.find(r => r.RequestID === requestId);
+            if (item) item.Status = newStatus;
+            renderAdminServiceRequests();
+        }
+    } catch (e) { alert("تعذر تحديث الحالة"); }
+}
+
+function renderAdminMembershipRequests() {
+    const listEl = document.getElementById('adminMembershipList');
+    if (!listEl) return;
+    const rows = [...adminMembershipRequestsCache].reverse();
+    if (rows.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-12 bg-white rounded-2xl border border-dashed border-slate-300 text-slate-400 font-bold text-xs">لا توجد طلبات عضوية حالياً</div>`;
+        return;
+    }
+    listEl.innerHTML = rows.map(r => {
+        const isPending = r.Status === 'قيد المراجعة';
+        let parsed = {};
+        try { parsed = JSON.parse(r.PayloadJSON || '{}'); } catch (e) {}
+        return `
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+                <div class="flex justify-between items-center flex-wrap gap-2">
+                    <div>
+                        <span class="font-mono text-xs font-black text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">${r.RequestID}</span>
+                        <span class="text-xs font-black text-slate-800 mr-1">${r.Mode === 'new' ? '🪪 عضوية جديدة' : '🔄 تحديث بيانات'}</span>
+                    </div>
+                    <span class="text-[10px] font-black px-2.5 py-0.5 rounded-full ${r.Status === 'معتمد' ? 'bg-emerald-100 text-emerald-800' : r.Status === 'مرفوض' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-900'}">${r.Status}</span>
+                </div>
+                <div class="text-xs text-slate-700 font-semibold space-y-1">
+                    <p>👤 رب الأسرة: <strong>${r.HeadName}</strong> | الرقم القومي: <span class="font-mono">${r.HeadNid}</span> | 📱 <span class="font-mono" dir="ltr">${r.HeadPhone}</span></p>
+                    ${parsed.area ? `<p>📍 المنطقة: ${parsed.area} — ${parsed.address || ''}</p>` : ''}
+                    ${parsed.wifeName ? `<p>👩 الزوجة: ${parsed.wifeName} (${parsed.wifePhone || '-'})</p>` : ''}
+                    ${Array.isArray(parsed.children) && parsed.children.length > 0 ? `<p>👶 الأبناء (${parsed.children.length}): ${parsed.children.map(c => c.name).join('، ')}</p>` : ''}
+                    ${parsed.details ? `<p class="bg-amber-50 p-2 rounded-lg">📝 التحديث المطلوب: ${parsed.details}</p>` : ''}
+                </div>
+                <div class="pt-2 border-t border-slate-100 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-1.5">${renderContactButtons(r.HeadPhone)}</div>
+                    ${isPending ? `
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="handleMembershipDecision('${r.RequestID}', 'approve')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black cursor-pointer">✓ اعتماد وإدراج في الأعضاء</button>
+                        <button type="button" onclick="handleMembershipDecision('${r.RequestID}', 'reject')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-black cursor-pointer">✕ رفض</button>
+                    </div>` : ''}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+async function handleMembershipDecision(requestId, decision) {
+    if (!confirm(decision === 'approve' ? "هل أنت متأكد من اعتماد الطلب وإدراج البيانات في شيت الأعضاء؟" : "هل أنت متأكد من رفض هذا الطلب؟")) return;
+    try {
+        const res = await apiPost({ action: 'approve_membership_request', data: { requestId, decision } });
+        if (res.status === "success") {
+            alert("✓ " + (res.message || "تم تنفيذ العملية بنجاح"));
+            await initAdminServiceRequestsView();
+        } else {
+            alert("⚠️ " + (res.message || "حدث خطأ"));
+        }
+    } catch (e) { alert("تعذر الاتصال بالسيرفر"); }
+}
+
+// --- أيام القداسات المتاحة للمناولة ---
+function renderAdminLiturgySchedule() {
+    const listEl = document.getElementById('adminLiturgyList');
+    if (!listEl) return;
+    if (adminLiturgyScheduleCache.length === 0) {
+        listEl.innerHTML = `<div class="md:col-span-3 text-center py-10 bg-white rounded-2xl border border-dashed border-slate-300 text-slate-400 font-bold text-xs">لم يتم إضافة أيام قداسات بعد</div>`;
+        return;
+    }
+    listEl.innerHTML = adminLiturgyScheduleCache.map(d => `
+        <div class="bg-white rounded-2xl p-4 border ${d.Status === 'مفتوح' ? 'border-emerald-200' : 'border-slate-200 opacity-75'} shadow-sm flex flex-col justify-between gap-3">
+            <div>
+                <div class="flex justify-between items-center">
+                    <span class="font-mono text-xs font-black text-indigo-800">${d.Date}</span>
+                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${d.Status === 'مفتوح' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${d.Status}</span>
+                </div>
+                <p class="text-sm font-black text-slate-800 mt-1">${d.Label}</p>
+                <p class="text-[11px] text-slate-500 font-bold mt-0.5">المحجوز: ${d.BookedCount || 0} / ${d.MaxRequests || 15}</p>
+            </div>
+            <button type="button" onclick="toggleLiturgyDayStatus('${d.ID}', '${d.Status === 'مفتوح' ? 'مغلق' : 'مفتوح'}')" class="w-full py-1.5 rounded-xl text-xs font-black cursor-pointer ${d.Status === 'مفتوح' ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">
+                ${d.Status === 'مفتوح' ? '🔒 إغلاق اليوم' : '🔓 فتح اليوم'}
+            </button>
+        </div>
+    `).join('');
+}
+
+async function addLiturgyScheduleDay() {
+    const date = formatDisplayDate(document.getElementById('liturgyDateInp')?.value || "");
+    const label = (document.getElementById('liturgyLabelInp')?.value || "").trim();
+    const max = Number(document.getElementById('liturgyMaxInp')?.value || 15);
+    if (!date || !isValidCalendarDate(date) || !label) { alert("يرجى إدخال تاريخ صحيح ووصف القداس."); return; }
+    try {
+        const res = await apiPost({ action: 'manage_liturgy_schedule', data: { op: 'add', date, label, max } });
+        if (res.status === "success") {
+            document.getElementById('liturgyDateInp').value = "";
+            document.getElementById('liturgyLabelInp').value = "";
+            await initAdminServiceRequestsView();
+        } else alert(res.message || "خطأ");
+    } catch (e) { alert("تعذر الحفظ"); }
+}
+
+async function toggleLiturgyDayStatus(id, newStatus) {
+    try {
+        const res = await apiPost({ action: 'manage_liturgy_schedule', data: { op: 'toggle', id, status: newStatus } });
+        if (res.status === "success") await initAdminServiceRequestsView();
+    } catch (e) {}
+}
+
+// ==================== فتح وغلق مواعيد الاعتراف للأب الكاهن ====================
+function switchPriestConfessionsSubView(view) {
+    currentPriestConfSubView = view;
+    const logSec = document.getElementById('priestConfessionsSection');
+    const slotsSec = document.getElementById('priestConfessionSlotsSection');
+    const btnLog = document.getElementById('btnConfLogView');
+    const btnSlots = document.getElementById('btnConfSlotsView');
+
+    if (view === 'log') {
+        logSec?.classList.remove('hidden');
+        slotsSec?.classList.add('hidden');
+        if (btnLog) btnLog.className = "px-4 py-2 rounded-lg text-xs font-black transition bg-white text-purple-700 shadow-sm";
+        if (btnSlots) btnSlots.className = "px-4 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900";
+    } else {
+        logSec?.classList.add('hidden');
+        slotsSec?.classList.remove('hidden');
+        if (btnSlots) btnSlots.className = "px-4 py-2 rounded-lg text-xs font-black transition bg-white text-purple-700 shadow-sm";
+        if (btnLog) btnLog.className = "px-4 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900";
+        loadPriestConfessionSlots();
+    }
+}
+
+async function loadPriestConfessionSlots() {
+    try {
+        const res = await apiFetch(`${API_URL}?sheet=Confession_Slots`);
+        if (res.status === "success" && Array.isArray(res.data)) {
+            priestOwnSlotsCache = res.data.filter(s => isSameConfessionFatherClient(currentUser?.ServantName, s.PriestName));
+            renderPriestConfessionSlots();
+        }
+    } catch (e) {}
+}
+
+function renderPriestConfessionSlots() {
+    const cont = document.getElementById('priestSlotsListContainer');
+    if (!cont) return;
+    if (priestOwnSlotsCache.length === 0) {
+        cont.innerHTML = `<div class="text-center py-12 bg-white rounded-2xl border border-dashed border-slate-300 text-slate-400 font-bold text-xs">لم تقم بفتح مواعيد اعتراف بعد. استخدم النموذج بالأعلى لفتح يوم جديد.</div>`;
+        return;
+    }
+    const byDate = {};
+    priestOwnSlotsCache.forEach(s => {
+        if (!byDate[s.Date]) byDate[s.Date] = [];
+        byDate[s.Date].push(s);
+    });
+    const sortedDates = Object.keys(byDate).sort((a, b) => parseDateForSort(b) - parseDateForSort(a));
+    cont.innerHTML = sortedDates.map(d => {
+        const slots = byDate[d];
+        return `
+            <div class="bg-white rounded-2xl p-4 border border-purple-200 shadow-sm space-y-3">
+                <div class="flex justify-between items-center flex-wrap gap-2 pb-2 border-b border-slate-100">
+                    <h4 class="text-sm font-black text-purple-950">📅 يوم: <span class="font-mono">${d}</span> (${slots.length} ميعاد)</h4>
+                    <button type="button" onclick="closePriestEntireDay('${d}')" class="px-3 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-black cursor-pointer">🔒 إغلاق المتاح في هذا اليوم</button>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                    ${slots.map(s => {
+                        const isBooked = s.Status === 'محجوز';
+                        const isClosed = s.Status === 'مغلق';
+                        const cls = isBooked ? 'bg-indigo-50 border-indigo-300 text-indigo-900' : isClosed ? 'bg-slate-100 border-slate-200 text-slate-400' : 'bg-emerald-50 border-emerald-200 text-emerald-900';
+                        return `
+                            <div class="p-2.5 rounded-xl border ${cls} text-xs space-y-1">
+                                <div class="flex justify-between items-center">
+                                    <strong class="font-mono">${s.TimeSlot}</strong>
+                                    <span class="text-[10px] font-black">${s.Status}</span>
+                                </div>
+                                ${isBooked ? `<p class="text-[10px] font-bold truncate">👤 ${s.BookedBy || ''} (${s.BookedPhone || ''})</p>` : `
+                                <button type="button" onclick="toggleSingleConfSlot('${s.ID}', '${isClosed ? 'متاح' : 'مغلق'}')" class="w-full py-1 rounded-lg bg-white border text-[10px] font-black cursor-pointer">
+                                    ${isClosed ? '🔓 فتح' : '🔒 غلق'}
+                                </button>`}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+async function generatePriestConfessionSlots() {
+    const date = formatDisplayDate(document.getElementById('slotDateInp')?.value || "");
+    const startStr = document.getElementById('slotStartInp')?.value || "17:00";
+    const endStr = document.getElementById('slotEndInp')?.value || "20:00";
+    const interval = Number(document.getElementById('slotIntervalInp')?.value || 20);
+    if (!date || !isValidCalendarDate(date)) { alert("يرجى إدخال تاريخ صحيح (DD/MM/YYYY)."); return; }
+
+    const [sh, sm] = startStr.split(':').map(Number);
+    const [eh, em] = endStr.split(':').map(Number);
+    let cur = sh * 60 + sm;
+    const end = eh * 60 + em;
+    if (cur >= end) { alert("ساعة النهاية يجب أن تكون بعد ساعة البداية."); return; }
+
+    const times = [];
+    while (cur < end) {
+        const hh = Math.floor(cur / 60), mm = cur % 60;
+        const ampm = hh >= 12 ? 'م' : 'ص';
+        const h12 = hh % 12 === 0 ? 12 : hh % 12;
+        times.push(`${String(h12).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${ampm}`);
+        cur += interval;
+    }
+
+    const btn = document.getElementById('btnGenerateConfSlots');
+    if (btn) { btn.disabled = true; btn.innerText = "جاري الحفظ..."; }
+    try {
+        const res = await apiPost({
+            action: 'manage_confession_slots',
+            data: { op: 'add_batch', priestName: currentUser.ServantName, date, times }
+        });
+        if (res.status === "success") {
+            alert(`✓ تم فتح (${times.length}) ميعاد ليوم ${date}`);
+            await loadPriestConfessionSlots();
+        } else alert(res.message || "خطأ");
+    } catch (e) { alert("تعذر الاتصال بالسيرفر"); }
+    finally { if (btn) { btn.disabled = false; btn.innerText = "+ فتح المواعيد"; } }
+}
+
+async function toggleSingleConfSlot(slotId, newStatus) {
+    try {
+        const res = await apiPost({ action: 'manage_confession_slots', data: { op: 'toggle', id: slotId, status: newStatus } });
+        if (res.status === "success") await loadPriestConfessionSlots();
+    } catch (e) {}
+}
+
+async function closePriestEntireDay(dateStr) {
+    if (!confirm(`هل تريد إغلاق جميع المواعيد المتاحة في يوم ${dateStr}؟`)) return;
+    try {
+        const res = await apiPost({ action: 'manage_confession_slots', data: { op: 'close_day', priestName: currentUser.ServantName, date: dateStr } });
+        if (res.status === "success") await loadPriestConfessionSlots();
+    } catch (e) {}
+}

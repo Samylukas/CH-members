@@ -188,10 +188,16 @@
         <div id="landingChurchLogoBox" ondblclick="openServantsLoginModal()" ontouchend="handleLandingLogoTouch(event)" class="w-64 h-64 sm:w-80 sm:h-80 rounded-[2.75rem] bg-white p-7 shadow-[0_22px_55px_-12px_rgba(15,23,42,0.16)] border border-slate-100 flex items-center justify-center mb-10 select-none transition-transform duration-300 hover:scale-[1.02]">
             <img src="logo.png" alt="شعار الكنيسة" draggable="false" class="w-full h-full object-contain select-none">
         </div>
-        <button type="button" onclick="openFamilyPortal()" style="background: linear-gradient(135deg, #0f296b 0%, #1e3a8a 55%, #1d4ed8 100%); color: #fcd34d; border: 2px solid #f59e0b;" class="w-full max-w-xs py-4 px-8 rounded-2xl font-black text-base sm:text-lg shadow-xl hover:brightness-110 active:scale-[0.99] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2.5">
-            <span>👨‍👩‍👧‍👦</span>
-            <span>استعلام عن أسرة</span>
-        </button>
+        <div class="w-full max-w-xs space-y-3">
+            <button type="button" onclick="openChurchServicesPortal()" style="background: linear-gradient(135deg, #5c1623 0%, #7f1d1d 55%, #991b1b 100%); color: #fef3c7; border: 2px solid #d97706;" class="w-full py-4 px-6 rounded-2xl font-black text-base sm:text-lg shadow-xl hover:brightness-110 active:scale-[0.99] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2.5">
+                <span>⛪</span>
+                <span>طلبات الخدمة والعضوية</span>
+            </button>
+            <button type="button" onclick="openFamilyPortal()" style="background: linear-gradient(135deg, #0f296b 0%, #1e3a8a 55%, #1d4ed8 100%); color: #fcd34d; border: 2px solid #f59e0b;" class="w-full py-3.5 px-6 rounded-2xl font-black text-sm sm:text-base shadow-lg hover:brightness-110 active:scale-[0.99] transition-all duration-200 cursor-pointer flex items-center justify-center gap-2.5">
+                <span>👨‍👩‍👧‍👦</span>
+                <span>استعلام عن أسرة</span>
+            </button>
+        </div>
     </div>
 </div>
 
@@ -234,6 +240,273 @@
             <button type="button" id="loginBtn" onclick="handleLogin(event)" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-xl shadow-md transition duration-200 text-sm mt-2 cursor-pointer">تسجيل الدخول</button>
             <p id="loginError" class="text-xs text-rose-600 font-bold hidden text-center"></p>
         </form>
+    </div>
+</div>
+
+<!-- 2.4 بوابة طلبات الخدمة الكنسية وعضويتي (للشعب بدون كلمة مرور) -->
+<div id="churchServicesPortalScreen" class="fixed inset-0 bg-slate-900/55 z-[60] overflow-y-auto p-3 sm:p-5 backdrop-blur-md hidden" style="display: none;">
+    <div class="min-h-full flex items-center justify-center py-4">
+        <div class="bg-[#fcfaf5] rounded-3xl shadow-2xl p-5 sm:p-7 w-full max-w-4xl border-2 border-amber-200/80 text-right relative space-y-6">
+            <!-- الهيدر -->
+            <div class="flex items-center justify-between gap-3 pb-4 border-b border-amber-200/70">
+                <div class="flex items-center gap-3">
+                    <img src="logo.png" alt="Logo" class="w-12 h-12 object-contain">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-black text-[#5c1623]">بوابة الخدمات والطلبات الكنسية</h2>
+                        <p class="text-[11px] text-slate-500 font-bold">اختر الخدمة المناسبة وأكمل البيانات لإرسال طلبك مباشرة للسكرتارية والآباء الكهنة</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeChurchServicesPortal()" class="px-3.5 py-2 rounded-xl bg-white border border-amber-200 hover:bg-amber-50 text-slate-700 font-bold text-xs transition cursor-pointer">← رجوع</button>
+            </div>
+
+            <!-- رسالة الإيصال بعد الإرسال -->
+            <div id="csReceiptBox" class="hidden bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-5 text-center space-y-3">
+                <div class="text-3xl">✅</div>
+                <h3 class="text-base sm:text-lg font-black text-emerald-900" id="csReceiptTitle">تم إرسال طلبك بنجاح</h3>
+                <p class="text-xs text-emerald-800 font-bold">احتفظ برقم الطلب التالي لمتابعة أو تعديل طلبك لاحقاً:</p>
+                <div class="inline-flex items-center gap-2 bg-white border border-emerald-300 px-4 py-2 rounded-xl">
+                    <span id="csReceiptCode" class="font-mono text-base sm:text-lg font-black text-[#5c1623]" dir="ltr">VF-000000</span>
+                    <button type="button" onclick="copyServiceReceiptCode()" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold cursor-pointer">نسخ</button>
+                </div>
+                <p id="csReceiptNote" class="text-[11px] text-slate-600 font-semibold"></p>
+                <div>
+                    <button type="button" onclick="resetChurchServicesForm()" class="px-5 py-2 rounded-xl bg-[#5c1623] text-white text-xs font-black cursor-pointer">إرسال طلب آخر</button>
+                </div>
+            </div>
+
+            <!-- شاشة اختيار الخدمة (7 خدمات) -->
+            <div id="csMainServicesView" class="space-y-5">
+                <div>
+                    <h3 class="text-sm font-black text-slate-800 mb-3 text-center">اختر الخدمة</h3>
+                    <div id="csServiceCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <label onclick="selectChurchService('visit')" id="csCard_visit" class="cs-srv-card cursor-pointer bg-white rounded-2xl p-3.5 border border-amber-200/80 hover:border-[#5c1623] transition flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 rounded-full bg-amber-100/80 text-amber-800 flex items-center justify-center text-lg shrink-0">🏠</span>
+                                <div><p class="text-xs sm:text-sm font-black text-slate-800">زيارة افتقاد</p><p class="text-[10px] text-slate-500 font-bold">طلب زيارة افتقاد للأسرة</p></div>
+                            </div>
+                            <input type="radio" name="csServiceType" value="visit" class="w-4 h-4 accent-[#5c1623]">
+                        </label>
+                        <label onclick="selectChurchService('sick')" id="csCard_sick" class="cs-srv-card cursor-pointer bg-white rounded-2xl p-3.5 border border-amber-200/80 hover:border-[#5c1623] transition flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 rounded-full bg-amber-100/80 text-amber-800 flex items-center justify-center text-lg shrink-0">🩺</span>
+                                <div><p class="text-xs sm:text-sm font-black text-slate-800">زيارة مريض</p><p class="text-[10px] text-slate-500 font-bold">زيارة للاطمئنان والصلاة</p></div>
+                            </div>
+                            <input type="radio" name="csServiceType" value="sick" class="w-4 h-4 accent-[#5c1623]">
+                        </label>
+                        <label onclick="selectChurchService('communion')" id="csCard_communion" class="cs-srv-card cursor-pointer bg-white rounded-2xl p-3.5 border border-amber-200/80 hover:border-[#5c1623] transition flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 rounded-full bg-amber-100/80 text-amber-800 flex items-center justify-center text-lg shrink-0">🍷</span>
+                                <div><p class="text-xs sm:text-sm font-black text-slate-800">طلب مناولة</p><p class="text-[10px] text-slate-500 font-bold">تنسيق طلب المناولة حسب القداسات</p></div>
+                            </div>
+                            <input type="radio" name="csServiceType" value="communion" class="w-4 h-4 accent-[#5c1623]">
+                        </label>
+                        <label onclick="selectChurchService('prayer')" id="csCard_prayer" class="cs-srv-card cursor-pointer bg-white rounded-2xl p-3.5 border border-amber-200/80 hover:border-[#5c1623] transition flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 rounded-full bg-amber-100/80 text-amber-800 flex items-center justify-center text-lg shrink-0">🙏</span>
+                                <div><p class="text-xs sm:text-sm font-black text-slate-800">طلبة صلاة</p><p class="text-[10px] text-slate-500 font-bold">أرسل الأسماء ونص الطلبة</p></div>
+                            </div>
+                            <input type="radio" name="csServiceType" value="prayer" class="w-4 h-4 accent-[#5c1623]">
+                        </label>
+                        <label onclick="selectChurchService('repose')" id="csCard_repose" class="cs-srv-card cursor-pointer bg-white rounded-2xl p-3.5 border border-amber-200/80 hover:border-[#5c1623] transition flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 rounded-full bg-amber-100/80 text-amber-800 flex items-center justify-center text-lg shrink-0">🕯️</span>
+                                <div><p class="text-xs sm:text-sm font-black text-slate-800">تراحيم</p><p class="text-[10px] text-slate-500 font-bold">أرسل أسماء المنتقلين</p></div>
+                            </div>
+                            <input type="radio" name="csServiceType" value="repose" class="w-4 h-4 accent-[#5c1623]">
+                        </label>
+                        <label onclick="selectChurchService('confession')" id="csCard_confession" class="cs-srv-card cursor-pointer bg-white rounded-2xl p-3.5 border border-amber-200/80 hover:border-[#5c1623] transition flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 rounded-full bg-amber-100/80 text-amber-800 flex items-center justify-center text-lg shrink-0">✝️</span>
+                                <div><p class="text-xs sm:text-sm font-black text-slate-800">اعتراف</p><p class="text-[10px] text-slate-500 font-bold">اختر أب الاعتراف والميعاد المتاح</p></div>
+                            </div>
+                            <input type="radio" name="csServiceType" value="confession" class="w-4 h-4 accent-[#5c1623]">
+                        </label>
+                        <div onclick="openMembershipSubView()" class="cursor-pointer bg-amber-50/70 hover:bg-amber-100/70 rounded-2xl p-3.5 border-2 border-amber-300 transition flex items-center justify-between gap-3 sm:col-span-2 lg:col-span-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-10 h-10 rounded-full bg-[#5c1623] text-amber-200 flex items-center justify-center text-lg shrink-0">🪪</span>
+                                <div><p class="text-xs sm:text-sm font-black text-[#5c1623]">عضويتي (تسجيل عضوية جديدة أو تحديث بيانات الأسرة)</p><p class="text-[10px] text-slate-600 font-bold">تُرسل للمراجعة والاعتماد دون الحاجة لحساب أو كلمة مرور</p></div>
+                            </div>
+                            <span class="text-xs font-black text-[#5c1623]">فتح ←</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- نموذج الطلب الديناميكي -->
+                <form id="csRequestForm" onsubmit="submitChurchServiceRequest(event)" class="hidden bg-white rounded-2xl p-4 sm:p-5 border border-amber-200/80 space-y-4">
+                    <input type="hidden" id="csEditRequestId" value="">
+                    <input type="hidden" id="csEditOldSlotId" value="">
+                    <div id="csEditModeBanner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 flex items-center justify-between gap-2 text-xs font-black text-amber-900">
+                        <span>✏️ أنت الآن تقوم بتعديل الطلب رقم: <span id="csEditBannerCode" class="font-mono"></span></span>
+                        <button type="button" onclick="cancelEditServiceRequest()" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 text-slate-700 text-[11px] cursor-pointer">إلغاء التعديل</button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">اسم مقدم الطلب *</label>
+                            <input type="text" id="csRequesterName" required placeholder="اكتب اسم مقدم الطلب" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-[#5c1623]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">رقم تليفون مقدم الطلب *</label>
+                            <input type="tel" id="csRequesterPhone" required dir="ltr" inputmode="tel" onblur="this.value = normalizeEgyptianPhone(this.value)" placeholder="01xxxxxxxxx" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-left outline-none focus:ring-2 focus:ring-[#5c1623]">
+                        </div>
+                    </div>
+
+                    <!-- حقول إضافية حسب نوع الخدمة -->
+                    <div id="csDynamicFieldsContainer" class="space-y-4"></div>
+
+                    <div class="pt-2 text-center">
+                        <button type="submit" id="csSubmitBtn" class="w-full sm:w-auto min-w-[220px] py-3 px-8 rounded-xl bg-[#5c1623] hover:bg-[#47101a] text-white font-black text-sm shadow-md transition cursor-pointer">إرسال الطلب</button>
+                    </div>
+                </form>
+
+                <!-- قسم تعديل طلب سابق -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-amber-200/80 space-y-3">
+                    <h4 class="text-sm font-black text-slate-800 flex items-center gap-2"><span>🔄</span> تعديل طلب سابق</h4>
+                    <p class="text-[11px] text-slate-500 font-bold">أدخل رقم الطلب ورقم التليفون المسجلين في الإيصال. يُسمح بالتعديل طالما حالة الطلب «جديد».</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">رقم الطلب</label>
+                            <input type="text" id="csLookupCode" dir="ltr" placeholder="مثال: VF-22122026001" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-left outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">رقم التليفون المسجل في الطلب</label>
+                            <input type="tel" id="csLookupPhone" dir="ltr" inputmode="tel" onblur="this.value = normalizeEgyptianPhone(this.value)" placeholder="01xxxxxxxxx" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-left outline-none">
+                        </div>
+                        <div>
+                            <button type="button" id="csLookupBtn" onclick="lookupPreviousServiceRequest()" class="w-full py-2.5 px-4 rounded-xl bg-[#5c1623] hover:bg-[#47101a] text-white font-black text-xs shadow-sm transition cursor-pointer">🔍 البحث عن طلبي</button>
+                        </div>
+                    </div>
+                    <div id="csLookupStatusMsg" class="hidden text-xs font-bold p-3 rounded-xl"></div>
+                </div>
+            </div>
+
+            <!-- شاشة عضويتي (تسجيل عضوية جديدة / تحديث بيانات العضوية) -->
+            <div id="csMembershipView" class="hidden space-y-5">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <div>
+                        <h3 class="text-lg font-black text-[#5c1623]">🪪 عضويتي</h3>
+                        <p class="text-[11px] text-slate-500 font-bold">تسجيل عضوية جديدة أو تحديث بيانات الأسرة للمراجعة والاعتماد</p>
+                    </div>
+                    <button type="button" onclick="backToMainServicesView()" class="px-4 py-2 rounded-xl bg-amber-50 border border-amber-300 text-[#5c1623] font-black text-xs cursor-pointer">← العودة إلى طلبات الخدمة</button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" id="btnMemModeNew" onclick="switchMembershipMode('new')" class="p-3.5 rounded-2xl border-2 border-[#5c1623] bg-white text-right transition cursor-pointer">
+                        <p class="text-xs sm:text-sm font-black text-[#5c1623]">تسجيل عضوية جديدة</p>
+                        <p class="text-[10px] text-slate-500 font-bold">إرسال طلب للمراجعة والاعتماد</p>
+                    </button>
+                    <button type="button" id="btnMemModeUpdate" onclick="switchMembershipMode('update')" class="p-3.5 rounded-2xl border border-amber-200 bg-white/70 text-right transition cursor-pointer">
+                        <p class="text-xs sm:text-sm font-black text-slate-700">تحديث بيانات العضوية</p>
+                        <p class="text-[10px] text-slate-500 font-bold">تُرسل التغييرات للمراجعة والتحقق</p>
+                    </button>
+                </div>
+
+                <!-- نموذج تسجيل عضوية جديدة -->
+                <form id="memNewForm" onsubmit="submitMembershipRequest(event, 'new')" class="bg-white rounded-2xl p-4 sm:p-5 border border-amber-200 space-y-4">
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900 font-bold">
+                        🔒 يُستخدم الرقم القومي لمراجعة الطلب ومنع التكرار، ولا تظهر بيانات العضوية للزوار.
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">اسم رب الأسرة رباعياً *</label>
+                            <input type="text" id="memHeadName" required placeholder="اسم رب الأسرة رباعياً" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">الرقم القومي (14 رقماً) *</label>
+                            <input type="text" id="memHeadNid" required dir="ltr" inputmode="numeric" maxlength="14" placeholder="14 رقماً" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-left">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">رقم الموبايل *</label>
+                            <input type="tel" id="memHeadPhone" required dir="ltr" inputmode="tel" onblur="this.value = normalizeEgyptianPhone(this.value)" placeholder="01xxxxxxxxx" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-left">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">المنطقة السكنية *</label>
+                            <input type="text" id="memArea" required list="areasDatalist" placeholder="اختر أو اكتب المنطقة" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">الحالة الاجتماعية</label>
+                            <select id="memMarital" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                                <option value="">اختر الحالة الاجتماعية</option>
+                                <option value="متزوج">متزوج</option><option value="متزوجة">متزوجة</option>
+                                <option value="اعزب">أعزب</option><option value="انسة">آنسة</option>
+                                <option value="ارمل">أرمل</option><option value="ارملة">أرملة</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">العنوان بالتفصيل *</label>
+                            <input type="text" id="memAddress" required placeholder="الشارع ورقم المبنى والدور والشقة وأقرب علامة مميزة" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">الوظيفة (اختياري)</label>
+                            <input type="text" id="memJob" placeholder="وظيفتك أو مجال عملك" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">أب الاعتراف (اختياري)</label>
+                            <input type="text" id="memFather" placeholder="اسم أب الاعتراف" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                        </div>
+                    </div>
+
+                    <!-- بيانات الزوجة (اختياري) -->
+                    <div class="bg-amber-50/40 rounded-2xl p-4 border border-amber-200/70 space-y-3">
+                        <h4 class="text-xs font-black text-[#5c1623]">بيانات الزوجة (اختياري)</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div><label class="block text-[11px] font-bold text-slate-600 mb-1">اسم الزوجة رباعياً</label><input type="text" id="memWifeName" class="w-full p-2 bg-white border border-slate-300 rounded-xl text-xs font-bold"></div>
+                            <div><label class="block text-[11px] font-bold text-slate-600 mb-1">الرقم القومي للزوجة (14 رقماً)</label><input type="text" id="memWifeNid" dir="ltr" maxlength="14" class="w-full p-2 bg-white border border-slate-300 rounded-xl text-xs font-mono font-bold text-left"></div>
+                            <div><label class="block text-[11px] font-bold text-slate-600 mb-1">رقم موبايل الزوجة</label><input type="tel" id="memWifePhone" dir="ltr" onblur="this.value = normalizeEgyptianPhone(this.value)" class="w-full p-2 bg-white border border-slate-300 rounded-xl text-xs font-mono font-bold text-left"></div>
+                            <div><label class="block text-[11px] font-bold text-slate-600 mb-1">وظيفة الزوجة</label><input type="text" id="memWifeJob" class="w-full p-2 bg-white border border-slate-300 rounded-xl text-xs font-bold"></div>
+                        </div>
+                    </div>
+
+                    <!-- بيانات الأبناء (ديناميكي) -->
+                    <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-xs font-black text-slate-800">بيانات الأبناء (اختياري)</h4>
+                                <p class="text-[10px] text-slate-500 font-bold">أضف كل ابن أو ابنة منفصلاً مع المرحلة الدراسية أو العمل</p>
+                            </div>
+                            <button type="button" onclick="addMembershipChildRow()" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-[#5c1623] font-black text-xs cursor-pointer">+ إضافة ابن أو ابنة</button>
+                        </div>
+                        <div id="memChildrenList" class="space-y-2.5"></div>
+                    </div>
+
+                    <div class="text-center pt-2">
+                        <button type="submit" id="btnSubmitMemNew" class="w-full sm:w-auto min-w-[220px] py-3 px-8 rounded-xl bg-[#5c1623] hover:bg-[#47101a] text-white font-black text-sm shadow-md cursor-pointer">إرسال طلب العضوية</button>
+                    </div>
+                </form>
+
+                <!-- نموذج تحديث بيانات العضوية (Zero-Leakage) -->
+                <form id="memUpdateForm" onsubmit="submitMembershipRequest(event, 'update')" class="hidden bg-white rounded-2xl p-4 sm:p-5 border border-amber-200 space-y-4">
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-900 font-bold leading-relaxed">
+                        🔒 أدخل الرقم القومي كاملاً (14 رقماً) ثم اكتب البيانات الجديدة المطلوب تحديثها فقط. لا يعرض النظام أي بيانات سابقة حفاظاً على الخصوصية؛ وتتحقق السكرتارية يدوياً قبل الاعتماد.
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">الرقم القومي لصاحب العضوية (14 رقماً) *</label>
+                            <input type="text" id="memUpdNid" required dir="ltr" inputmode="numeric" maxlength="14" placeholder="أدخل 14 رقماً" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-left">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">الاسم بالكامل *</label>
+                            <input type="text" id="memUpdName" required placeholder="الاسم رباعياً" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">رقم الموبايل للتواصل *</label>
+                            <input type="tel" id="memUpdPhone" required dir="ltr" onblur="this.value = normalizeEgyptianPhone(this.value)" placeholder="01xxxxxxxxx" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-left">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">المنطقة الجديدة (إن تغيرت)</label>
+                            <input type="text" id="memUpdArea" list="areasDatalist" placeholder="المنطقة السكنية" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">تفاصيل التحديث المطلوب (عنوان جديد / إضافة مولود / تغيير موبايل / أب اعتراف) *</label>
+                            <textarea id="memUpdDetails" required rows="3" placeholder="اكتب التعديلات المطلوبة بوضوح..." class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold"></textarea>
+                        </div>
+                    </div>
+                    <div class="text-center pt-2">
+                        <button type="submit" id="btnSubmitMemUpd" class="w-full sm:w-auto min-w-[220px] py-3 px-8 rounded-xl bg-[#5c1623] hover:bg-[#47101a] text-white font-black text-sm shadow-md cursor-pointer">إرسال طلب التحديث للمراجعة</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -384,6 +657,17 @@ function togglePasswordVisibilityInline() {
             <div id="servantsViewSwitcher" class="flex items-center gap-2 bg-slate-200/80 p-1 rounded-xl hidden">
                 <button id="btnServantsList" onclick="switchServantsView('list')" class="px-4 py-2 rounded-lg text-xs font-black transition bg-white text-purple-700 shadow-sm">👥 قائمة الخدام والصلاحيات</button>
                 <button id="btnServantsConfessions" onclick="switchServantsView('confessions')" class="px-4 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900">✝️ متابعة اعترافات الخدام</button>
+            </div>
+
+            <div id="serviceRequestsViewSwitcher" class="flex items-center gap-1.5 bg-slate-200/80 p-1 rounded-xl hidden flex-wrap">
+                <button id="btnSrvReqInbox" onclick="switchServiceRequestsView('inbox')" class="px-3.5 py-2 rounded-lg text-xs font-black transition bg-white text-rose-800 shadow-sm">📋 الطلبات الواردة</button>
+                <button id="btnSrvReqMembership" onclick="switchServiceRequestsView('membership')" class="px-3.5 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900">🪪 طلبات العضوية</button>
+                <button id="btnSrvReqLiturgy" onclick="switchServiceRequestsView('liturgy')" class="px-3.5 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900">⛪ أيام القداسات والمناولة</button>
+            </div>
+
+            <div id="confessionsViewSwitcher" class="flex items-center gap-2 bg-slate-200/80 p-1 rounded-xl hidden">
+                <button id="btnConfLogView" onclick="switchPriestConfessionsSubView('log')" class="px-4 py-2 rounded-lg text-xs font-black transition bg-white text-purple-700 shadow-sm">✝️ سجل أبناء الاعتراف</button>
+                <button id="btnConfSlotsView" onclick="switchPriestConfessionsSubView('slots')" class="px-4 py-2 rounded-lg text-xs font-black transition text-slate-600 hover:text-slate-900">🗓️ فتح وغلق مواعيد الاعتراف</button>
             </div>
 
             <div class="flex items-center gap-2 w-full md:w-auto justify-end flex-wrap">
@@ -881,7 +1165,109 @@ function togglePasswordVisibilityInline() {
             <div id="visitRepTablesContainer" class="space-y-5"></div>
         </div>
 
-                <!-- 4.5 قسم سجل الاعترافات (مخصص للآباء الكهنة فقط - لأبنائهم فقط) -->
+                        <!-- 4.8 قسم إدارة طلبات الخدمة والعضويات وأيام القداسات (للأدمن والآباء الكهنة) -->
+        <div id="serviceRequestsAdminSection" class="hidden space-y-5 no-print">
+            <!-- 1. الطلبات الواردة -->
+            <div id="srvReqInboxPane" class="space-y-4">
+                <div class="bg-white/95 p-4 rounded-2xl border border-rose-200 shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">تصفية بنوع الخدمة</label>
+                        <select id="adminSrvTypeFilter" onchange="renderAdminServiceRequests()" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
+                            <option value="">كل الخدمات</option>
+                            <option value="visit">🏠 زيارة افتقاد</option>
+                            <option value="sick">🩺 زيارة مريض</option>
+                            <option value="communion">🍷 طلب مناولة</option>
+                            <option value="prayer">🙏 طلبة صلاة</option>
+                            <option value="repose">🕯️ تراحيم</option>
+                            <option value="confession">✝️ حجز اعتراف</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">تصفية بالحالة</label>
+                        <select id="adminSrvStatusFilter" onchange="renderAdminServiceRequests()" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
+                            <option value="">كل الحالات</option>
+                            <option value="جديد">جديد</option>
+                            <option value="قيد التنفيذ">قيد التنفيذ</option>
+                            <option value="تم التنفيذ">تم التنفيذ</option>
+                            <option value="مغلق">مغلق</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">بحث برقم الطلب أو الاسم أو الموبايل</label>
+                        <input type="text" id="adminSrvSearchInput" oninput="renderAdminServiceRequests()" placeholder="🔍 بحث سريع..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold">
+                    </div>
+                </div>
+                <div id="adminSrvRequestsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- 2. طلبات العضوية -->
+            <div id="srvReqMembershipPane" class="hidden space-y-4">
+                <div id="adminMembershipList" class="space-y-4"></div>
+            </div>
+
+            <!-- 3. إدارة أيام القداسات المتاحة لطلب المناولة -->
+            <div id="srvReqLiturgyPane" class="hidden space-y-4">
+                <div class="bg-white/95 p-5 rounded-2xl border border-amber-200 shadow-sm space-y-4">
+                    <h3 class="text-sm font-black text-amber-950">⛪ إضافة يوم قداس متاح لطلبات المناولة</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">تاريخ القداس (DD/MM/YYYY) *</label>
+                            <input type="text" id="liturgyDateInp" dir="ltr" placeholder="25/12/2026" onblur="this.value = formatDisplayDate(this.value)" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-center">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">اسم اليوم / الوصف *</label>
+                            <input type="text" id="liturgyLabelInp" placeholder="مثال: قداس الجمعة - صباحاً" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">الحد الأقصى للطلبات</label>
+                            <input type="number" id="liturgyMaxInp" value="15" min="1" max="100" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-center">
+                        </div>
+                        <div>
+                            <button type="button" onclick="addLiturgyScheduleDay()" class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-black text-xs shadow-sm cursor-pointer">+ فتح اليوم للمناولة</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="adminLiturgyList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+        </div>
+
+        <!-- 4.9 قسم فتح وغلق مواعيد الاعتراف (خاص بالأب الكاهن) -->
+        <div id="priestConfessionSlotsSection" class="hidden space-y-5 no-print">
+            <div class="bg-white/95 p-5 rounded-2xl border border-purple-200 shadow-sm space-y-4">
+                <div>
+                    <h3 class="text-sm sm:text-base font-black text-purple-950">🗓️ فتح يوم ومواعيد اعتراف جديدة</h3>
+                    <p class="text-[11px] text-slate-500 font-bold">حدد اليوم وساعة البداية والنهاية والمدة، وسيقوم النظام بتوليد المواعيد تلقائياً وإتاحتها للحجز</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">التاريخ (DD/MM/YYYY) *</label>
+                        <input type="text" id="slotDateInp" dir="ltr" placeholder="26/12/2026" onblur="this.value = formatDisplayDate(this.value)" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold text-center">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">من الساعة (24h)</label>
+                        <input type="time" id="slotStartInp" value="17:00" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">إلى الساعة (24h)</label>
+                        <input type="time" id="slotEndInp" value="20:00" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">مدة كل ميعاد (دقيقة)</label>
+                        <select id="slotIntervalInp" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold">
+                            <option value="15">15 دقيقة</option>
+                            <option value="20" selected>20 دقيقة</option>
+                            <option value="30">30 دقيقة</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button type="button" id="btnGenerateConfSlots" onclick="generatePriestConfessionSlots()" class="w-full py-2.5 bg-purple-700 hover:bg-purple-800 text-white rounded-xl font-black text-xs shadow-sm cursor-pointer">+ فتح المواعيد</button>
+                    </div>
+                </div>
+            </div>
+            <div id="priestSlotsListContainer" class="space-y-4"></div>
+        </div>
+
+<!-- 4.5 قسم سجل الاعترافات (مخصص للآباء الكهنة فقط - لأبنائهم فقط) -->
         <div id="priestConfessionsSection" class="hidden space-y-6 no-print">
             <!-- شريط الترحيب والخصوصية وإحصائيات الأب الكاهن -->
             <div class="bg-gradient-to-l from-purple-900 via-indigo-900 to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-lg border border-purple-400/20">
@@ -1197,6 +1583,6 @@ function togglePasswordVisibilityInline() {
     </div>
 </div>
 
-<script src="app.js?v=51"></script>
+<script src="app.js?v=52"></script>
 </body>
 </html>
